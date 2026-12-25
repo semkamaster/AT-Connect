@@ -37,7 +37,7 @@ echo "Prepared $release"
 previous=$(readlink -f "$base/current")
 [[ -f $previous/.ready ]] || { echo 'Current release is invalid' >&2; exit 1; }
 exec_start=$(systemctl show "$service" -p ExecStart --value)
-[[ $exec_start == *'/opt/atconnect/current/meshcentral/bin/meshcentral'* ]] || { echo 'Service is not configured for current release' >&2; exit 1; }
+[[ $exec_start == *'/opt/atconnect/current/meshcentral/meshcentral.js'* ]] || { echo 'Service is not configured for current release' >&2; exit 1; }
 systemctl is-active --quiet "$service" || { echo 'Service is not active' >&2; exit 1; }
 [[ $previous != "$release" ]] || { echo 'Already deployed'; exit 0; }
 switch_release() {
