@@ -1,0 +1,81 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+
+function setKey(object, key, value) {
+  const existing = Object.keys(object).find(k => k.toLowerCase() === key.toLowerCase());
+  object[existing ?? key] = value;
+}
+function getKey(object, key) {
+  const existing = Object.keys(object).find(k => k.toLowerCase() === key.toLowerCase());
+  return existing === undefined ? undefined : object[existing];
+}
+function objectAt(object, key) {
+  let value = getKey(object, key);
+  if (value === undefined) { value = {}; setKey(object, key, value); }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Expected an object at ' + key);
+  }
+  return value;
+}
+function setup(root, init = false, themeOnly = false, lightMode = false) {
+  root = path.resolve(root);
+  const data = path.join(root, 'meshcentral-data');
+  const config = path.join(data, 'config.json');
+  const css = path.join(root, 'meshcentral-web', 'public', 'styles', 'custom.css');
+  const logo = path.join(root, 'meshcentral-web', 'public', 'images', 'atconnect-logo.png');
+  const logoSource = path.join(__dirname, '..', 'meshcentral-web', 'public', 'images', 'atconnect-logo.png');
+  const logoBytes = fs.readFileSync(logoSource);
+  const source = fs.readFileSync(path.join(__dirname, '..', 'meshcentral-web', 'public', 'styles', 'custom.css'), 'utf8');
+  const exists = fs.existsSync(config);
+  if (!exists && !init) throw new Error('config.json not found. Use --init only for a new installation.');
+  const raw = exists ? fs.readFileSync(config, 'utf8') : '{}';
+  const cfg = JSON.parse(raw.replace(/^\uFEFF/, ''));
+  if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) throw new Error('Invalid config.json');
+  if (!themeOnly) {
+    const domain = objectAt(objectAt(cfg, 'domains'), '');
+    setKey(domain, 'title', 'atconnect');
+    setKey(domain, 'siteStyle', 3);
+    const agent = objectAt(domain, 'agentCustomization');
+    for (const [key, value] of Object.entries({
+      displayName: 'atconnect', description: 'atconnect background service',
+      companyName: 'atconnect', serviceName: 'atconnect',
+      installText: 'Install atconnect', fileName: 'atconnect'
+    })) setKey(agent, key, value);
+  }
+  if (lightMode) setKey(objectAt(objectAt(cfg, 'domains'), ''), 'nightMode', 2);
+
+  const start = '/* atconnect managed theme start */';
+  const end = '/* atconnect managed theme end */';
+  const prior = fs.existsSync(css) ? fs.readFileSync(css, 'utf8') : '';
+  let preserved = prior;
+  const a = prior.indexOf(start), b = prior.indexOf(end);
+  if ((a < 0) !== (b < 0) || (a >= 0 && b < a)) throw new Error('Invalid atconnect markers in custom.css');
+  if (a >= 0) preserved = prior.slice(0, a) + prior.slice(b + end.length);
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-') + '-' + process.pid;
+  fs.mkdirSync(data, { recursive: true });
+  fs.mkdirSync(path.dirname(css), { recursive: true });
+  fs.mkdirSync(path.dirname(logo), { recursive: true });
+  if (exists && (!themeOnly || lightMode)) fs.copyFileSync(config, config + '.bak-' + stamp, fs.constants.COPYFILE_EXCL);
+  if (fs.existsSync(css)) fs.copyFileSync(css, css + '.bak-' + stamp, fs.constants.COPYFILE_EXCL);
+  if (fs.existsSync(logo) && path.resolve(logo) !== path.resolve(logoSource)) {
+    fs.copyFileSync(logo, logo + '.bak-' + stamp, fs.constants.COPYFILE_EXCL);
+  }
+  if (path.resolve(logo) !== path.resolve(logoSource)) fs.writeFileSync(logo, logoBytes);
+  fs.writeFileSync(css, preserved.trimEnd() + '\n' + start + '\n' + source + '\n' + end + '\n');
+  if (!themeOnly || lightMode) fs.writeFileSync(config, JSON.stringify(cfg, null, 2) + '\n');
+  return { config, css };
+}
+module.exports = { setup };
+if (require.main === module) {
+  try {
+    const args = process.argv.slice(2);
+    const i = args.indexOf('--root');
+    if (i >= 0 && (!args[i + 1] || args[i + 1].startsWith('--'))) throw new Error('--root requires a directory');
+    const result = setup(i >= 0 ? args[i + 1] : path.resolve(__dirname, '..'), args.includes('--init'), args.includes('--theme-only'), args.includes('--light-mode'));
+    console.log('Configured atconnect:', result.config, result.css);
+  } catch (err) {
+    console.error('Setup failed:', err.message);
+    process.exitCode = 1;
+  }
+}

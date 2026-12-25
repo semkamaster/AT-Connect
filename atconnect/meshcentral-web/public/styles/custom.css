@@ -1,0 +1,190 @@
+/* atconnect — MeshCentral modern UI (siteStyle 3) */
+:root {
+  --at-ink: #30252a;
+  --at-muted: #68585e;
+  --at-red: #cc0320;
+  --at-red-dark: #a8001a;
+  --at-line: #eadde0;
+  --at-surface: #fff;
+  --at-bg: #f8f4f5;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body:not(.night):not([data-bs-theme="dark"]) #container {
+  background-color: var(--at-bg);
+}
+
+#masthead {
+  background: #700014;
+  color: #fff;
+  border-bottom: 2px solid #cc0320;
+  background-image: none;
+}
+
+#masthead .title {
+  color: #fff;
+  font: 650 26px/1.2 system-ui, sans-serif;
+  text-shadow: none;
+}
+
+.masthead-title:empty { display: none; }
+
+.masthead-titles-container::before {
+  content: "";
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 9px;
+  background: url("../images/atconnect-logo.png") center / cover no-repeat;
+}
+
+#page_leftbar {
+  background: #430d19;
+  border-right: 1px solid #700014;
+}
+
+#page_leftbar .nav-link {
+  border-radius: 9px;
+  margin: 4px 6px;
+}
+
+#page_leftbar .nav-link:hover,
+#page_leftbar .nav-link:focus-visible {
+  background: #772035;
+}
+
+#page_leftbar .lbbuttonsel {
+  background: var(--at-red);
+}
+
+body:not(.night):not([data-bs-theme="dark"]) #topbar,
+body:not(.night):not([data-bs-theme="dark"]) #MainSubMenu,
+body:not(.night):not([data-bs-theme="dark"]) #MeshSubMenu {
+  background: var(--at-surface);
+  color: var(--at-ink);
+}
+
+body:not(.night):not([data-bs-theme="dark"]) #xdevices th {
+  background: #f4e7ea;
+  color: var(--at-ink);
+  font-weight: 600;
+}
+
+body:not(.night):not([data-bs-theme="dark"]) #xdevices tr[name="xxdevice2"] > td {
+  border-bottom: 1px solid var(--at-line);
+}
+
+#xdevices tr[name="xxdevice2"]:hover > td {
+  background-color: rgba(204, 3, 32, .08);
+}
+
+.DevSt {
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+body:not(.night):not([data-bs-theme="dark"]) .DevSt {
+  color: var(--at-ink);
+}
+
+.btn-primary {
+  --bs-btn-bg: #cc0320;
+  --bs-btn-border-color: #cc0320;
+  --bs-btn-hover-bg: #a8001a;
+  --bs-btn-hover-border-color: #a8001a;
+  --bs-btn-active-bg: #900016;
+  --bs-btn-active-border-color: #900016;
+}
+
+.btn, .form-control, .form-select, #dialog, #userDropdownMenu {
+  border-radius: 8px;
+}
+
+:focus-visible {
+  outline: 2px solid #cc0320 !important;
+  outline-offset: 2px;
+}
+
+body.login#body {
+  background: linear-gradient(135deg, #430d19, #790016 60%, #cc0320);
+}
+
+body.login #logincell::before {
+  content: "";
+  display: block;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  background: url("../images/atconnect-logo.png") center / cover no-repeat;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+}
+
+body.login #loginpanel,
+body.login #createpanel,
+body.login #resetpanel {
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .22) !important;
+}
+
+body.login input:not([type="checkbox"]):not([type="hidden"]) {
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Light surfaces for the application shell and device list. */
+html body:not(.login) {
+  background-color: var(--at-bg) !important;
+}
+
+html body:not(.login) #container,
+html body:not(.login) #column_l,
+html body:not(.login) #xdevices,
+html body:not(.login) #NoMeshesPanel {
+  background-color: var(--at-bg) !important;
+  color: var(--at-ink) !important;
+}
+
+html body #xdevices table,
+html body #xdevices tbody,
+html body #xdevices tr,
+html body #xdevices td,
+html body #xdevices th,
+html body #devs {
+  background-color: var(--at-surface) !important;
+  color: var(--at-ink) !important;
+}
+
+html body #xdevices .DevSt {
+  color: var(--at-ink) !important;
+  border-color: var(--at-line);
+}
+
+html body #xdevices tr[name="xxdevice2"]:hover td {
+  background-color: #fff3f5 !important;
+}
+
+/* Remove the shaded edges around device tiles. */
+html body #xdevices .g1,
+html body #xdevices .g2,
+html body #xdevices .g1s,
+html body #xdevices .g2s {
+  background-image: none !important;
+}
+
+html body #footer {
+  background: transparent !important;
+  border: 0;
+  padding: 0;
+  color: var(--at-ink);
+}
+
+#termsLinkFooter { display: none !important; }
