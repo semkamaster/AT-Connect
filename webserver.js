@@ -10911,6 +10911,8 @@ module.exports.CreateWebServer = function (parent, db, args, certificates, doneF
         if (req.query.lang != null) {
             acceptLanguages.push(req.query.lang.toLowerCase());
         } else {
+            // AT-Connect defaults to Russian unless the user selects a language.
+            acceptLanguages.push('ru');
             if (req.headers['accept-language'] != null) {
                 var acceptLanguageSplit = req.headers['accept-language'].split(';');
                 for (var i in acceptLanguageSplit) {
