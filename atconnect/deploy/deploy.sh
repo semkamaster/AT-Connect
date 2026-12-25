@@ -28,6 +28,12 @@ if [[ ! -f $release/.ready ]]; then
   mkdir -p "$release/meshcentral-web"
   if [[ -d $legacy/meshcentral-web ]]; then cp -a "$legacy/meshcentral-web/." "$release/meshcentral-web/"; fi
   (cd "$release/meshcentral" && npm ci --omit=dev)
+  tools=$base/translation-tools
+  if [[ ! -d $tools/node_modules/jsdom || ! -d $tools/node_modules/esprima ]]; then
+    mkdir -p "$tools"
+    npm install --prefix "$tools" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund jsdom@26.1.0 esprima@4.0.1
+  fi
+  NODE_PATH="$tools/node_modules" node "$release/meshcentral/atconnect/generate-ru.js"
   node "$release/meshcentral/atconnect/scripts/setup.js" --root "$release" --theme-only
   touch "$release/.ready"
 fi
