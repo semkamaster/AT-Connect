@@ -1179,3 +1179,34 @@ body.at-ui #DeskWD {
   body.at-ui.at-device-list-view #p1title { padding-right: 180px; }
   body.at-ui .at-device-top { padding-right: 180px; }
 }
+
+/* Let the device list use the available height below its toolbar. */
+@media (min-width: 801px) {
+  body.at-ui.at-device-list-view:not(.fulldesk):not(.is-mobile) #column_l {
+    overflow: hidden !important;
+    padding-bottom: 8px !important;
+  }
+  body.at-ui.at-device-list-view:not(.fulldesk):not(.is-mobile) #p1 {
+    display: flex !important;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  body.at-ui.at-device-list-view:not(.fulldesk):not(.is-mobile) #p1title,
+  body.at-ui.at-device-list-view:not(.fulldesk):not(.is-mobile) #devListToolbarSpan {
+    flex: 0 0 auto;
+  }
+  body.at-ui.at-device-list-view:not(.fulldesk):not(.is-mobile) #xdevices {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none !important;
+    overflow-y: auto !important;
+  }
+  body.at-ui.at-device-list-view:not(.fulldesk):not(.is-mobile) #column_l_bottomgap { display: none; }
+  body.at-ui.at-device-list-view:not(.fulldesk):not(.is-mobile) #footer {
+    position: static !important;
+    padding: 0 !important;
+  }
+  body.at-ui.at-device-list-view:not(.fulldesk):not(.is-mobile) #footer .footer1,
+  body.at-ui.at-device-list-view:not(.fulldesk):not(.is-mobile) #footer .footer2 { padding: 0 !important; }
+}
