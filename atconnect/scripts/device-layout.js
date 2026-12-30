@@ -321,3 +321,63 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();
+
+// Device list controls use the native selection and group creation dialogs.
+(() => {
+  function installDeviceListControls() {
+    const title = document.getElementById('p1title');
+    if (!title || document.getElementById('at-device-list-stats')) return;
+    const stats = document.createElement('div');
+    stats.id = 'at-device-list-stats';
+    stats.setAttribute('aria-label', 'Количество устройств');
+    const badges = ['В сети', 'Не в сети', 'Всего'].map((label, index) => {
+      const badge = document.createElement('span');
+      badge.className = 'at-device-count at-device-count-' + index;
+      stats.append(badge);
+      return { badge, label };
+    });
+    const add = document.createElement('button');
+    add.id = 'at-add-device-group';
+    add.type = 'button';
+    add.textContent = '+ Добавить группу устройств';
+    add.addEventListener('click', () => {
+      if (typeof window.account_createMesh === 'function') window.account_createMesh();
+    });
+    title.classList.add('at-device-list-title');
+    title.append(stats, add);
+
+    // This function is used by the card renderer. Keep the native device data unchanged.
+    if (typeof window.NodeStateStr === 'function') {
+      window.NodeStateStr = node => node && node.conn ? 'В сети' : 'Не в сети';
+    }
+    function refreshCounts() {
+      if (Number(window.xxcurrentView) !== 1) return;
+      const devices = Array.isArray(window.nodes) ? window.nodes : [];
+      let online = 0;
+      for (const node of devices) if (node && node.conn) online++;
+      const values = [online, devices.length - online, devices.length];
+      badges.forEach(({ badge, label }, index) => {
+        const value = values[index] + ' ' + label.toLowerCase();
+        if (badge.textContent !== value) badge.textContent = value;
+      });
+      const user = window.userinfo;
+      add.hidden = !user || (user.siteadmin !== 0xFFFFFFFF && (user.siteadmin & 64) !== 0);
+    }
+    // Native list updates can happen without navigation. Observe only its contents.
+    const list = document.getElementById('xdevices');
+    let pending = false;
+    const schedule = () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; refreshCounts(); });
+    };
+    if (list) new MutationObserver(schedule).observe(list, { childList: true, subtree: true });
+    document.addEventListener('mouseup', schedule, true);
+    window.addEventListener('popstate', schedule);
+    // Connection changes may arrive while the corresponding card is outside the viewport.
+    window.setInterval(refreshCounts, 5000);
+    refreshCounts();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', installDeviceListControls, { once: true });
+  else installDeviceListControls();
+})();

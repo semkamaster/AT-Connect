@@ -1,0 +1,16 @@
+{
+  "name": "atconnect",
+  "version": "0.1.0",
+  "private": true,
+  "description": "atconnect branding and launcher for MeshCentral",
+  "bin": { "atconnect": "bin/atconnect.js" },
+  "scripts": {
+    "setup": "node scripts/setup.js",
+    "start": "node bin/atconnect.js",
+    "test": "node --test test/setup.test.js test/device-list.test.js"
+  },
+  "dependencies": {
+    "meshcentral": "1.3.3"
+  },
+  "engines": { "node": ">=20" }
+}

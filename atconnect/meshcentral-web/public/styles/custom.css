@@ -677,3 +677,72 @@ body.login input:not([type="checkbox"]):not([type="hidden"]) { border-radius: 8p
     grid-template-rows: 0 auto minmax(0, 1fr) auto !important;
   }
 }
+
+/* My Devices */
+#p1title.at-device-list-title {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start !important;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 0 12px;
+}
+#p1title.at-device-list-title > #devListToolbarViewIcons { order: 4; margin-left: auto; }
+#at-device-list-stats { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.at-device-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--at-line);
+  border-radius: 20px;
+  background: var(--at-sidebar);
+  color: var(--at-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.at-device-count::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--at-muted);
+}
+.at-device-count-0::before { background: var(--at-green); }
+.at-device-count-2::before { background: var(--at-red); }
+#at-add-device-group {
+  border: 1px solid var(--at-red);
+  border-radius: 7px;
+  background: var(--at-red);
+  color: #fff;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#at-add-device-group:hover { background: var(--at-red-hover); }
+#at-add-device-group[hidden] { display: none !important; }
+body.at-ui #p1 .DeviceCheckbox,
+body.at-ui #p1 #RealNameCheckBox {
+  appearance: none !important;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  border: 1px solid #59616D !important;
+  border-radius: 4px;
+  background: #22252A !important;
+  vertical-align: middle;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+body.at-ui #p1 .DeviceCheckbox:checked,
+body.at-ui #p1 #RealNameCheckBox:checked {
+  border-color: var(--at-red) !important;
+  background: var(--at-red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='m3 8 3 3 7-7'/%3E%3C/svg%3E") center / 12px no-repeat !important;
+}
+body.at-ui #p1 #GroupActionButton:disabled {
+  background: var(--at-sidebar) !important;
+  color: #747B86 !important;
+  border-color: var(--at-line) !important;
+  opacity: 1;
+}
