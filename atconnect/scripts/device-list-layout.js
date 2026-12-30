@@ -5,9 +5,6 @@
     const view = document.getElementById('viewselect');
     const sort = document.getElementById('sortselect');
     if (!list || !view || !sort) return;
-    const viewIcons = document.getElementById('devListToolbarViewIcons');
-    const title = document.getElementById('p1title');
-    const toolbar = document.getElementById('devListToolbarSpan');
     let pending = false;
     const schedule = () => {
       if (pending) return;
@@ -78,9 +75,9 @@
     }
     function refresh() {
       const desktop = window.matchMedia('(min-width: 801px)').matches;
-      if (viewIcons && title && toolbar) {
-        const parent = desktop ? toolbar : title;
-        if (viewIcons.parentElement !== parent) parent.append(viewIcons);
+      if (Number(window.xxcurrentView) === 1 && view.value !== '1' &&
+          typeof window.onDeviceViewChange === 'function') {
+        window.onDeviceViewChange(1);
       }
       const grouped = Number(window.xxcurrentView) === 1 && view.value === '1' &&
         sort.selectedIndex === 0 && desktop;

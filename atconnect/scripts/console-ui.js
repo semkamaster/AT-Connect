@@ -98,6 +98,16 @@
   function initialize() {
     applyTheme();
     installConsoleReference();
+    const userButton = document.getElementById('userDropdownButton');
+    const userName = document.getElementById('userDropdownName');
+    if (userButton && userName) {
+      const updateInitial = () => {
+        const name = userName.textContent.trim();
+        userButton.dataset.atInitial = name ? Array.from(name)[0].toLocaleLowerCase() : '';
+      };
+      updateInitial();
+      new MutationObserver(updateInitial).observe(userName, { childList: true, characterData: true, subtree: true });
+    }
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initialize, { once: true });
