@@ -288,6 +288,13 @@ body.login #loginButton {
 }
 body.login #loginButton:hover { background: var(--at-red-hover) !important; }
 body.login #loginButton:focus-visible { outline: none !important; filter: brightness(1.15); }
+body.login [id^="message"]:has(.error) {
+  margin-bottom: 12px; padding: 10px 12px; border-radius: 9px;
+  background: var(--at-red) !important; color: #FFF !important;
+  font: 600 14px/1.45 system-ui, sans-serif;
+}
+body.login [id^="message"] .error, body.login [id^="message"] .error * { color: #FFF !important; }
+body.login [id^="message"]:has(.error) br { display: none; }
 body.login #logincell a, body.login #flink a { color: #E39898 !important; }
 body.login #logincell input:-webkit-autofill {
   -webkit-text-fill-color: #F5F6F8; box-shadow: 0 0 0 1000px #1F232A inset;
