@@ -1,117 +1,246 @@
-/* atconnect — MeshCentral modern UI (siteStyle 3) */
+/* AT-Connect · MeshCentral siteStyle 3 */
 :root {
-  --at-ink: #30252a;
-  --at-muted: #68585e;
-  --at-red: #cc0320;
-  --at-red-dark: #a8001a;
-  --at-line: #eadde0;
-  --at-surface: #fff;
-  --at-bg: #f8f4f5;
+  --at-sidebar: #22252A;
+  --at-header: #2C3037;
+  --at-workspace: #373C45;
+  --at-line: #434954;
+  --at-text: #F3F4F6;
+  --at-muted: #9CA3AF;
+  --at-red: #AB3030;
+  --at-red-hover: #922828;
+  --at-green: #10B981;
+  --at-console: #181A1E;
 }
 
 body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-body:not(.night):not([data-bs-theme="dark"]) #container {
-  background-color: var(--at-bg);
+html body:not(.login) #container,
+html body:not(.login) #column_l,
+html body:not(.login) #xdevices,
+html body:not(.login) #NoMeshesPanel {
+  background-color: var(--at-workspace) !important;
+  color: var(--at-text) !important;
 }
 
 #masthead {
-  background: #700014;
-  color: #fff;
-  border-bottom: 2px solid #cc0320;
-  background-image: none;
+  background: var(--at-sidebar) !important;
+  color: var(--at-text);
+  border-bottom: 1px solid var(--at-line);
 }
-
 #masthead .title {
-  color: #fff;
-  font: 650 26px/1.2 system-ui, sans-serif;
+  color: var(--at-text);
+  font: 650 24px/1.2 system-ui, sans-serif;
   text-shadow: none;
 }
-
 .masthead-title:empty { display: none; }
-
 .masthead-titles-container::before {
   content: "";
   width: 40px;
   height: 40px;
   flex: 0 0 40px;
   border-radius: 9px;
-  background: url("../images/atconnect-logo.png") center / cover no-repeat;
+  background: url("../images/atconnect-logo.svg") center / contain no-repeat;
 }
-
 #page_leftbar {
-  background: #430d19;
-  border-right: 1px solid #700014;
+  background: var(--at-sidebar) !important;
+  color: var(--at-text);
+  border-right: 1px solid var(--at-line);
 }
-
 #page_leftbar .nav-link {
-  border-radius: 9px;
+  border-radius: 8px;
   margin: 4px 6px;
 }
-
 #page_leftbar .nav-link:hover,
-#page_leftbar .nav-link:focus-visible {
-  background: #772035;
-}
+#page_leftbar .nav-link:focus-visible { background: var(--at-workspace); }
+#page_leftbar .lbbuttonsel { background: var(--at-red); }
 
-#page_leftbar .lbbuttonsel {
-  background: var(--at-red);
+html body:not(.login) #topbar,
+html body:not(.login) #MainSubMenu,
+html body:not(.login) #MeshSubMenu {
+  background: var(--at-header) !important;
+  color: var(--at-text);
+  border-color: var(--at-line);
 }
-
-body:not(.night):not([data-bs-theme="dark"]) #topbar,
-body:not(.night):not([data-bs-theme="dark"]) #MainSubMenu,
-body:not(.night):not([data-bs-theme="dark"]) #MeshSubMenu {
-  background: var(--at-surface);
-  color: var(--at-ink);
+html body #xdevices table,
+html body #xdevices tbody,
+html body #xdevices tr,
+html body #xdevices td,
+html body #devs {
+  background-color: var(--at-header) !important;
+  color: var(--at-text) !important;
 }
-
-body:not(.night):not([data-bs-theme="dark"]) #xdevices th {
-  background: #f4e7ea;
-  color: var(--at-ink);
+html body #xdevices th {
+  background-color: var(--at-sidebar) !important;
+  color: var(--at-muted) !important;
   font-weight: 600;
 }
-
-body:not(.night):not([data-bs-theme="dark"]) #xdevices tr[name="xxdevice2"] > td {
-  border-bottom: 1px solid var(--at-line);
+html body #xdevices tr[name="xxdevice2"] > td { border-color: var(--at-line); }
+html body #xdevices tr[name="xxdevice2"]:hover td {
+  background-color: var(--at-workspace) !important;
 }
-
-#xdevices tr[name="xxdevice2"]:hover > td {
-  background-color: rgba(204, 3, 32, .08);
-}
-
-.DevSt {
+html body #xdevices .DevSt {
+  color: var(--at-text) !important;
+  border-color: var(--at-line);
   border-radius: 8px;
-  font-weight: 600;
 }
+html body #xdevices .g1, html body #xdevices .g2,
+html body #xdevices .g1s, html body #xdevices .g2s { background-image: none !important; }
 
-body:not(.night):not([data-bs-theme="dark"]) .DevSt {
-  color: var(--at-ink);
+html body:not(.login) .areaHead,
+html body:not(.login) .areaFoot,
+html body:not(.login) .auto-style1,
+html body:not(.login) .pTable,
+html body:not(.login) .pTable td {
+  background-color: var(--at-header);
+  color: var(--at-text);
+  border-color: var(--at-line);
 }
-
+html body:not(.login) .pTable th {
+  background: var(--at-sidebar);
+  color: var(--at-muted);
+  border-color: var(--at-line);
+}
+html body:not(.login) [id$="title"] { color: var(--at-text); }
 .btn-primary {
-  --bs-btn-bg: #cc0320;
-  --bs-btn-border-color: #cc0320;
-  --bs-btn-hover-bg: #a8001a;
-  --bs-btn-hover-border-color: #a8001a;
-  --bs-btn-active-bg: #900016;
-  --bs-btn-active-border-color: #900016;
+  --bs-btn-bg: var(--at-red);
+  --bs-btn-border-color: var(--at-red);
+  --bs-btn-hover-bg: var(--at-red-hover);
+  --bs-btn-hover-border-color: var(--at-red-hover);
+  --bs-btn-active-bg: var(--at-red-hover);
+  --bs-btn-active-border-color: var(--at-red-hover);
 }
+.btn, .form-control, .form-select, #dialog, #userDropdownMenu { border-radius: 8px; }
+.nav-tabs { border-bottom-color: var(--at-line); }
+.nav-tabs .nav-link {
+  color: var(--at-muted);
+  border-color: transparent;
+}
+.nav-tabs .nav-link:hover { color: var(--at-text); }
+.nav-tabs .nav-link.active,
+.nav-tabs .nav-item.show .nav-link {
+  color: var(--at-text);
+  background: var(--at-header);
+  border-color: var(--at-line) var(--at-line) var(--at-red);
+}
+html body:not(.login) .dropdown-menu,
+html body:not(.login) #userDropdownMenu,
+html body:not(.login) #dialog {
+  background-color: var(--at-header);
+  color: var(--at-text);
+  border-color: var(--at-line);
+}
+html body:not(.login) .dropdown-item { color: var(--at-text); }
+html body:not(.login) .dropdown-item:hover,
+html body:not(.login) .dropdown-item:focus { background-color: var(--at-workspace); }
+:focus-visible { outline: 2px solid var(--at-red) !important; outline-offset: 2px; }
+html body #footer { background: transparent !important; border: 0; color: var(--at-muted); }
+#termsLinkFooter { display: none !important; }
 
-.btn, .form-control, .form-select, #dialog, #userDropdownMenu {
+/* Console shell. Native controls and output retain their IDs and handlers. */
+#at-console-layout {
+  display: grid;
+  grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 14px;
+  padding: 12px 0;
+}
+#at-console-reference {
+  background: var(--at-header);
+  border: 1px solid var(--at-line);
+  border-radius: 12px;
+  padding: 14px;
+  color: var(--at-text);
+  min-width: 0;
+  max-height: calc(100vh - 180px);
+  overflow: auto;
+}
+.at-reference-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+.at-reference-count, .at-reference-description, .at-reference-note {
+  color: var(--at-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+#at-reference-search, #p15consoleText, #p15outputselect {
+  background: var(--at-sidebar);
+  color: var(--at-text);
+  border: 1px solid var(--at-line);
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+#at-reference-search { width: 100%; margin-bottom: 10px; }
+.at-reference-group {
+  margin: 12px 0 6px;
+  color: var(--at-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.at-reference-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--at-sidebar);
+  border: 1px solid var(--at-line);
   border-radius: 8px;
+  padding: 9px 10px;
+  margin: 5px 0;
+  cursor: pointer;
+  color: var(--at-text);
 }
-
-:focus-visible {
-  outline: 2px solid #cc0320 !important;
-  outline-offset: 2px;
+.at-reference-item[hidden], .at-reference-group[hidden] { display: none; }
+.at-reference-item:hover { background: var(--at-workspace); }
+.at-reference-name {
+  color: #E67979;
+  font: 600 12px Consolas, monospace;
 }
-
-body.login#body {
-  background: linear-gradient(135deg, #430d19, #790016 60%, #cc0320);
+.at-reference-description { display: block; margin-top: 4px; }
+#consoleTable {
+  min-width: 0;
+  border: 1px solid var(--at-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--at-header);
+  color: var(--at-text);
 }
-
+html body #consoleTable .areaHead,
+html body #consoleTable .areaFoot {
+  background: var(--at-header);
+  color: var(--at-text);
+  border-color: var(--at-line);
+  padding: 10px 12px;
+}
+#consoleTable .areaProgress { background: var(--at-header); }
+#consoleTable .areaProgress div { background: var(--at-red); }
+#p15agentConsole {
+  background: var(--at-console) !important;
+  color: var(--at-text) !important;
+  vertical-align: top;
+}
+#p15agentConsoleText {
+  box-sizing: border-box;
+  width: 100% !important;
+  padding: 14px !important;
+  color: var(--at-text);
+  font: 13px/1.55 Consolas, "Courier New", monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#p15statetext { color: var(--at-green); font-size: 13px; font-weight: 600; }
+#p15coreName { color: var(--at-muted); font: 12px Consolas, monospace; }
+#p15 .fa-download { color: var(--at-muted); cursor: pointer; }
+#p15consoleText { font-family: Consolas, "Courier New", monospace; }
+#p15 .areaFoot table { background: transparent; }
+body.login#body { background: linear-gradient(135deg, var(--at-sidebar), var(--at-header) 65%, var(--at-red)); }
 body.login #logincell::before {
   content: "";
   display: block;
@@ -119,72 +248,17 @@ body.login #logincell::before {
   height: 76px;
   margin: 0 auto 12px;
   border-radius: 16px;
-  background: url("../images/atconnect-logo.png") center / cover no-repeat;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+  background: url("../images/atconnect-logo.svg") center / contain no-repeat;
 }
-
-body.login #loginpanel,
-body.login #createpanel,
-body.login #resetpanel {
+body.login #loginpanel, body.login #createpanel, body.login #resetpanel {
   border-radius: 14px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, .22) !important;
+  box-shadow: 0 16px 40px rgba(0,0,0,.22) !important;
 }
-
-body.login input:not([type="checkbox"]):not([type="hidden"]) {
-  border-radius: 8px;
+body.login input:not([type="checkbox"]):not([type="hidden"]) { border-radius: 8px; }
+@media (max-width: 800px) {
+  #at-console-layout { grid-template-columns: minmax(0, 1fr); }
+  #at-console-reference { max-height: 220px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-  }
+  *, *::before, *::after { scroll-behavior: auto !important; }
 }
-
-/* Light surfaces for the application shell and device list. */
-html body:not(.login) {
-  background-color: var(--at-bg) !important;
-}
-
-html body:not(.login) #container,
-html body:not(.login) #column_l,
-html body:not(.login) #xdevices,
-html body:not(.login) #NoMeshesPanel {
-  background-color: var(--at-bg) !important;
-  color: var(--at-ink) !important;
-}
-
-html body #xdevices table,
-html body #xdevices tbody,
-html body #xdevices tr,
-html body #xdevices td,
-html body #xdevices th,
-html body #devs {
-  background-color: var(--at-surface) !important;
-  color: var(--at-ink) !important;
-}
-
-html body #xdevices .DevSt {
-  color: var(--at-ink) !important;
-  border-color: var(--at-line);
-}
-
-html body #xdevices tr[name="xxdevice2"]:hover td {
-  background-color: #fff3f5 !important;
-}
-
-/* Remove the shaded edges around device tiles. */
-html body #xdevices .g1,
-html body #xdevices .g2,
-html body #xdevices .g1s,
-html body #xdevices .g2s {
-  background-image: none !important;
-}
-
-html body #footer {
-  background: transparent !important;
-  border: 0;
-  padding: 0;
-  color: var(--at-ink);
-}
-
-#termsLinkFooter { display: none !important; }

@@ -18,13 +18,20 @@ function objectAt(object, key) {
   }
   return value;
 }
-function setup(root, init = false, themeOnly = false, lightMode = false) {
+function setup(root, init = false, themeOnly = false, lightMode = false, darkMode = false) {
+  if (lightMode && darkMode) throw new Error('Choose either light mode or dark mode');
   root = path.resolve(root);
   const data = path.join(root, 'meshcentral-data');
   const config = path.join(data, 'config.json');
   const css = path.join(root, 'meshcentral-web', 'public', 'styles', 'custom.css');
   const logo = path.join(root, 'meshcentral-web', 'public', 'images', 'atconnect-logo.png');
   const logoSource = path.join(__dirname, '..', 'meshcentral-web', 'public', 'images', 'atconnect-logo.png');
+  const svgSource = path.join(__dirname, '..', 'meshcentral-web', 'public', 'images', 'atconnect-logo.svg');
+  const svg = path.join(root, 'meshcentral-web', 'public', 'images', 'atconnect-logo.svg');
+  const customJs = path.join(root, 'meshcentral-web', 'public', 'scripts', 'custom.js');
+  const uiSource = path.join(__dirname, 'console-ui.js');
+  const ui = fs.readFileSync(uiSource, 'utf8');
+  const svgBytes = fs.readFileSync(svgSource);
   const logoBytes = fs.readFileSync(logoSource);
   const source = fs.readFileSync(path.join(__dirname, '..', 'meshcentral-web', 'public', 'styles', 'custom.css'), 'utf8');
   const exists = fs.existsSync(config);
@@ -44,10 +51,17 @@ function setup(root, init = false, themeOnly = false, lightMode = false) {
     })) setKey(agent, key, value);
   }
   if (lightMode) setKey(objectAt(objectAt(cfg, 'domains'), ''), 'nightMode', 2);
+  if (darkMode || (init && !exists && !lightMode)) setKey(objectAt(objectAt(cfg, 'domains'), ''), 'nightMode', 1);
 
   const start = '/* atconnect managed theme start */';
   const end = '/* atconnect managed theme end */';
   const prior = fs.existsSync(css) ? fs.readFileSync(css, 'utf8') : '';
+  const jsStart = '/* atconnect managed console start */';
+  const jsEnd = '/* atconnect managed console end */';
+  const priorJs = fs.existsSync(customJs) ? fs.readFileSync(customJs, 'utf8') : '';
+  const jsA = priorJs.indexOf(jsStart), jsB = priorJs.indexOf(jsEnd);
+  if ((jsA < 0) !== (jsB < 0) || (jsA >= 0 && jsB < jsA)) throw new Error('Invalid atconnect markers in custom.js');
+  const preservedJs = jsA < 0 ? priorJs : priorJs.slice(0, jsA) + priorJs.slice(jsB + jsEnd.length);
   let preserved = prior;
   const a = prior.indexOf(start), b = prior.indexOf(end);
   if ((a < 0) !== (b < 0) || (a >= 0 && b < a)) throw new Error('Invalid atconnect markers in custom.css');
@@ -56,14 +70,21 @@ function setup(root, init = false, themeOnly = false, lightMode = false) {
   fs.mkdirSync(data, { recursive: true });
   fs.mkdirSync(path.dirname(css), { recursive: true });
   fs.mkdirSync(path.dirname(logo), { recursive: true });
-  if (exists && (!themeOnly || lightMode)) fs.copyFileSync(config, config + '.bak-' + stamp, fs.constants.COPYFILE_EXCL);
+  fs.mkdirSync(path.dirname(customJs), { recursive: true });
+  if (exists && (!themeOnly || lightMode || darkMode)) fs.copyFileSync(config, config + '.bak-' + stamp, fs.constants.COPYFILE_EXCL);
   if (fs.existsSync(css)) fs.copyFileSync(css, css + '.bak-' + stamp, fs.constants.COPYFILE_EXCL);
+  if (fs.existsSync(customJs)) fs.copyFileSync(customJs, customJs + '.bak-' + stamp, fs.constants.COPYFILE_EXCL);
+  if (fs.existsSync(svg) && path.resolve(svg) !== path.resolve(svgSource)) {
+    fs.copyFileSync(svg, svg + '.bak-' + stamp, fs.constants.COPYFILE_EXCL);
+  }
   if (fs.existsSync(logo) && path.resolve(logo) !== path.resolve(logoSource)) {
     fs.copyFileSync(logo, logo + '.bak-' + stamp, fs.constants.COPYFILE_EXCL);
   }
   if (path.resolve(logo) !== path.resolve(logoSource)) fs.writeFileSync(logo, logoBytes);
+  if (path.resolve(svg) !== path.resolve(svgSource)) fs.writeFileSync(svg, svgBytes);
   fs.writeFileSync(css, preserved.trimEnd() + '\n' + start + '\n' + source + '\n' + end + '\n');
-  if (!themeOnly || lightMode) fs.writeFileSync(config, JSON.stringify(cfg, null, 2) + '\n');
+  fs.writeFileSync(customJs, preservedJs.trimEnd() + '\n' + jsStart + '\n' + ui + '\n' + jsEnd + '\n');
+  if (!themeOnly || lightMode || darkMode) fs.writeFileSync(config, JSON.stringify(cfg, null, 2) + '\n');
   return { config, css };
 }
 module.exports = { setup };
@@ -72,7 +93,7 @@ if (require.main === module) {
     const args = process.argv.slice(2);
     const i = args.indexOf('--root');
     if (i >= 0 && (!args[i + 1] || args[i + 1].startsWith('--'))) throw new Error('--root requires a directory');
-    const result = setup(i >= 0 ? args[i + 1] : path.resolve(__dirname, '..'), args.includes('--init'), args.includes('--theme-only'), args.includes('--light-mode'));
+    const result = setup(i >= 0 ? args[i + 1] : path.resolve(__dirname, '..'), args.includes('--init'), args.includes('--theme-only'), args.includes('--light-mode'), args.includes('--dark-mode'));
     console.log('Configured atconnect:', result.config, result.css);
   } catch (err) {
     console.error('Setup failed:', err.message);

@@ -48,3 +48,26 @@ test('light theme changes only the night mode setting', () => {
     });
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+test('dark theme preserves custom scripts and installs console and logo assets once', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'atconnect-test-'));
+  try {
+    const data = path.join(root, 'meshcentral-data');
+    const scripts = path.join(root, 'meshcentral-web/public/scripts');
+    fs.mkdirSync(data, { recursive: true });
+    fs.mkdirSync(scripts, { recursive: true });
+    fs.writeFileSync(path.join(data, 'config.json'), JSON.stringify({ domains: { '': { title: 'Existing' } } }));
+    const js = path.join(scripts, 'custom.js');
+    fs.writeFileSync(js, 'window.existing = true;');
+    setup(root, false, true, false, true);
+    setup(root, false, true, false, true);
+    const cfg = JSON.parse(fs.readFileSync(path.join(data, 'config.json')));
+    assert.equal(cfg.domains[''].title, 'Existing');
+    assert.equal(cfg.domains[''].nightMode, 1);
+    const content = fs.readFileSync(js, 'utf8');
+    assert.ok(content.includes('window.existing = true;'));
+    assert.equal(content.split('/* atconnect managed console start */').length, 2);
+    assert.ok(fs.readFileSync(path.join(root, 'meshcentral-web/public/images/atconnect-logo.svg'), 'utf8').includes('#AB3030'));
+    assert.throws(() => setup(root, false, true, true, true));
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
