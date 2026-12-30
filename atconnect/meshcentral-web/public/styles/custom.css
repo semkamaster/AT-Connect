@@ -297,8 +297,37 @@ body.login input:not([type="checkbox"]):not([type="hidden"]) { border-radius: 8p
     margin-bottom: 12px;
     color: var(--at-red);
   }
-  .at-rail-mark svg { width: 100%; height: 100%; }
-  .at-rail-button[data-menu="LeftMenuMyAccount"] { margin-top: auto; }
+  .at-rail-mark img { width: 100%; height: 100%; object-fit: contain; }
+  .at-rail-group { position: relative; width: 38px; height: 38px; flex: 0 0 38px; }
+  .at-rail-group[data-menu="LeftMenuMyAccount"] { margin-top: auto; }
+  .at-rail-more {
+    position: absolute;
+    top: 8px;
+    left: 32px;
+    width: 16px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: var(--at-header);
+    color: var(--at-text);
+    opacity: 0;
+    cursor: pointer;
+  }
+  .at-rail-group:hover .at-rail-more, .at-rail-group:focus-within .at-rail-more { opacity: 1; }
+  .at-rail-popup {
+    position: absolute;
+    top: 0;
+    left: 48px;
+    min-width: 180px;
+    padding: 5px;
+    border: 1px solid var(--at-line);
+    border-radius: 8px;
+    background: var(--at-sidebar);
+    box-shadow: 0 8px 20px rgba(0,0,0,.3);
+    z-index: 50;
+  }
+  .at-rail-popup .at-menu-item { white-space: nowrap; }
   .at-rail-button {
     display: grid;
     place-items: center;
@@ -582,4 +611,69 @@ body.login input:not([type="checkbox"]):not([type="hidden"]) { border-radius: 8p
   .at-device-top { gap: 8px; padding-left: 14px; padding-right: 120px; }
   .at-device-tabs { padding: 0 14px; }
   .at-title-tools .at-button { padding: 5px; }
+}
+
+@media (min-width: 801px) {
+  body.at-ui:not(.at-device-view):not(.login):not(.fulldesk):not(.is-mobile) #container {
+    grid-template-rows: 0 auto minmax(0, 1fr) auto !important;
+  }
+  body.at-ui:not(.at-device-view):not(.login):not(.fulldesk):not(.is-mobile) #masthead {
+    position: fixed;
+    top: auto;
+    right: auto;
+    bottom: 10px;
+    left: 0;
+    width: 60px !important;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: var(--at-sidebar) !important;
+    z-index: 60;
+  }
+  body.at-ui:not(.at-device-view):not(.login):not(.fulldesk):not(.is-mobile) #masthead .masthead-left,
+  body.at-ui:not(.at-device-view):not(.login):not(.fulldesk):not(.is-mobile) .at-rail-group[data-menu="LeftMenuMyAccount"],
+  body.at-ui:not(.at-device-view):not(.login):not(.fulldesk):not(.is-mobile) #userDropdownName,
+  body.at-ui:not(.at-device-view):not(.login):not(.fulldesk):not(.is-mobile) #userDropdownButton .fa-chevron-down {
+    display: none !important;
+  }
+  body.at-ui:not(.at-device-view):not(.login):not(.fulldesk):not(.is-mobile) #masthead .masthead-right {
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+    gap: 4px;
+  }
+  body.at-ui:not(.at-device-view):not(.login):not(.fulldesk):not(.is-mobile) #userDropdownButton { padding: 4px; }
+  body.at-ui:not(.at-device-view):not(.login):not(.fulldesk):not(.is-mobile) #userDropdownImage { margin: 0; }
+  body.at-ui:not(.at-device-view):not(.login):not(.fulldesk):not(.is-mobile) #userDropdownMenu {
+    top: auto !important;
+    right: auto !important;
+    bottom: 0;
+    left: 44px;
+    margin: 0;
+    background: var(--at-header);
+    color: var(--at-text);
+  }
+  body.at-ui.at-main-view:not(.login):not(.fulldesk):not(.is-mobile) #topbar { display: none !important; }
+  body.at-ui.at-main-view:not(.login):not(.fulldesk):not(.is-mobile) #column_l {
+    grid-row: 1 / 4;
+    grid-column: 2;
+  }
+}
+@media (max-width: 800px) {
+  body.at-ui.at-main-view:not(.login) #masthead .masthead-left { display: none; }
+  body.at-ui.at-main-view:not(.login) #masthead {
+    position: fixed;
+    top: 4px;
+    right: 6px;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent !important;
+    z-index: 1000;
+  }
+  body.at-ui.at-main-view:not(.login) #container {
+    grid-template-rows: 0 auto minmax(0, 1fr) auto !important;
+  }
 }

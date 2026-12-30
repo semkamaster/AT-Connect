@@ -42,6 +42,11 @@
     ['MainDevAmt', 14, 'desktop', 'Intel AMT'], ['MainDevConsole', 15, 'console', 'Консоль'],
     ['MainDevPlugins', 19, 'software', 'Плагины']
   ];
+  const sectionMenus = {
+    LeftMenuMyEvents: { first: 3, views: [3, 60], items: [['EventsLive', 3], ['EventsReport', 60]] },
+    LeftMenuMyUsers: { first: 4, views: [4, 50, 51, 52], items: [['UsersGeneral', 4], ['UsersGroups', 50], ['UsersRecordings', 52]] },
+    LeftMenuMyServer: { first: 6, views: [6, 40, 41, 42, 43, 115], items: [['ServerGeneral', 6], ['ServerStats', 40], ['ServerConsole', 115], ['ServerTrace', 41], ['ServerPlugins', 42]] }
+  };
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -61,19 +66,51 @@
     rail.setAttribute('aria-label', 'Основная навигация');
     const mark = el('div', 'at-rail-mark');
     mark.setAttribute('aria-label', 'AT-Connect');
-    mark.innerHTML = '<svg viewBox="0 0 900 900" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path stroke-width="56" d="M704 705 C573 767 387 770 269 704 C179 653 120 569 120 440 C120 357 162 300 208 257 C277 193 365 149 447 126 C503 110 558 112 607 121 C705 139 764 190 764 280 C764 384 743 476 688 476 C653 476 640 450 640 413 L640 376 L503 376"/>' +
-      '<path stroke-width="52" d="M551 281 L551 500 C551 543 571 564 641 551"/>' +
-      '<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M442 348 C457 348 468 360 468 375 L468 555 C468 570 457 581 442 581 C431 581 423 574 419 562 C400 575 376 584 348 584 C282 584 234 535 234 468 C234 399 286 347 357 347 C380 347 403 352 419 360 C425 352 432 348 442 348 Z M416 427 C403 408 385 399 357 399 C315 399 287 428 287 468 C287 506 311 532 348 532 C378 532 401 516 416 492 Z"/></svg>';
+    const logo = el('img');
+    logo.src = 'images/atconnect-logo.png?v=3';
+    logo.alt = '';
+    mark.append(logo);
     rail.append(mark);
     const railButtons = [];
     for (const [id, symbol, label] of menu) {
+      const group = el('div', 'at-rail-group');
+      group.dataset.menu = id;
       const b = el('button', 'at-rail-button');
       b.dataset.menu = id;
       b.type = 'button'; b.title = label; b.setAttribute('aria-label', label);
       b.append(icon(symbol));
       b.addEventListener('click', () => document.getElementById(id)?.click());
-      rail.append(b); railButtons.push([id, b]);
+      group.append(b);
+      const section = sectionMenus[id];
+      if (section) {
+        const more = el('button', 'at-rail-more', '›');
+        more.type = 'button'; more.title = 'Разделы: ' + label;
+        more.setAttribute('aria-label', more.title); more.setAttribute('aria-expanded', 'false');
+        const popup = el('div', 'at-rail-popup');
+        popup.hidden = true;
+        const close = () => { popup.hidden = true; more.setAttribute('aria-expanded', 'false'); };
+        more.addEventListener('click', () => {
+          if (!popup.hidden) { close(); return; }
+          document.querySelectorAll('.at-rail-popup').forEach(p => { p.hidden = true; p.previousElementSibling?.setAttribute('aria-expanded', 'false'); });
+          if (!section.views.includes(Number(window.xxcurrentView)) && typeof window.go === 'function') window.go(section.first);
+          requestAnimationFrame(() => {
+            popup.replaceChildren();
+            for (const [nativeId, view] of section.items) {
+              const native = document.getElementById(nativeId);
+              if (!available(native)) continue;
+              const item = el('button', 'at-menu-item', native.textContent.trim());
+              item.type = 'button';
+              item.addEventListener('click', () => { close(); if (typeof window.go === 'function') window.go(view); });
+              popup.append(item);
+            }
+            if (popup.children.length) { popup.hidden = false; more.setAttribute('aria-expanded', 'true'); }
+          });
+        });
+        document.addEventListener('click', e => { if (!group.contains(e.target)) close(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+        group.append(more, popup);
+      }
+      rail.append(group); railButtons.push([id, b, group]);
     }
     container.prepend(rail);
 
@@ -221,11 +258,13 @@
       const view = Number(window.xxcurrentView);
       const active = view >= 9 && view < 20 && !!window.currentNode;
       document.body.classList.toggle('at-device-view', active);
+      const mainView = [1, 3, 4, 5, 6, 40, 41, 42, 43, 50, 51, 52, 60, 115].includes(view);
+      document.body.classList.toggle('at-main-view', mainView && !active);
       header.hidden = !active;
-      for (const [id, b] of railButtons) {
+      for (const [id, b, group] of railButtons) {
         const native = document.getElementById(id);
         const topMenu = document.getElementById(id.replace('LeftMenu', 'MainMenu'));
-        b.hidden = !available(topMenu || native);
+        group.hidden = !available(topMenu || native);
         b.classList.toggle('active', !!native && (native.classList.contains('lbbuttonsel') || native.classList.contains('lbbuttonsel2')));
       }
       if (!active) { closeActions(); return; }
