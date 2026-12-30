@@ -133,6 +133,12 @@
     const connect = el('button', 'at-button at-button-primary', 'Подключить');
     connect.type = 'button';
     connect.addEventListener('click', () => {
+      if (window.desktop && window.desktopNode && window.currentNode &&
+          window.desktopNode._id === window.currentNode._id && window.desktop.State > 0) {
+        if (typeof window.connectDesktop === 'function') window.connectDesktop(null, 0);
+        schedule();
+        return;
+      }
       const tab = document.getElementById('MainDevDesktop');
       if (!available(tab) || typeof window.go !== 'function') return;
       if (window.xxcurrentView !== 11) window.go(11);
@@ -279,6 +285,11 @@
       statusText.textContent = online ? 'В сети' : 'Не в сети';
       back.hidden = !available(document.getElementById('p10BackButton'));
       connect.hidden = !available(document.getElementById('MainDevDesktop'));
+      const connected = !!(window.desktop && window.desktopNode &&
+        window.desktopNode._id === node._id && window.desktop.State > 0);
+      const connectLabel = connected ? 'Отключить' : 'Подключить';
+      if (connect.textContent !== connectLabel) connect.textContent = connectLabel;
+      connect.classList.toggle('at-button-disconnect', connected);
       for (const [id, target, b] of tabButtons) {
         b.hidden = !available(document.getElementById(id));
         b.classList.toggle('active', view === target);
@@ -304,6 +315,8 @@
     observer.observe(submenu, { attributes: true, subtree: true, attributeFilter: ['style', 'class'] });
     observer.observe(summary, { childList: true });
     if (power) observer.observe(power, { childList: true });
+    const disconnect = document.getElementById('disconnectbutton1span');
+    if (disconnect) observer.observe(disconnect, { attributes: true, attributeFilter: ['style', 'class'] });
     for (const [id] of menu) {
       const n = document.getElementById(id);
       if (n) observer.observe(n, { attributes: true, attributeFilter: ['style', 'class'] });

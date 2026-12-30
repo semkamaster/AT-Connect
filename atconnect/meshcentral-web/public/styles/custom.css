@@ -1105,3 +1105,77 @@ body.at-ui #userDropdownButton[data-at-initial] #userDropdownName {
   }
   body.at-ui.at-main-view #column_l > div > [id$="title"] { padding-right: 140px; }
 }
+
+/* Neutral selection and focus states */
+body.at-ui input[type="checkbox"]:not([hidden]),
+body.at-ui #p1 .DeviceCheckbox,
+body.at-ui #p1 #RealNameCheckBox,
+body.at-ui.at-device-list-view #p1 .DeviceCheckbox,
+body.at-ui.at-device-list-view #p1 #RealNameCheckBox {
+  background: #858B93 !important;
+  border-color: #858B93 !important;
+}
+body.at-ui input[type="checkbox"]:checked,
+body.at-ui #p1 .DeviceCheckbox:checked,
+body.at-ui #p1 #RealNameCheckBox:checked,
+body.at-ui.at-device-list-view #p1 .DeviceCheckbox:checked,
+body.at-ui.at-device-list-view #p1 #RealNameCheckBox:checked {
+  border-color: #505761 !important;
+  background: #505761 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='m3 8 3 3 7-7'/%3E%3C/svg%3E") center / 12px no-repeat !important;
+}
+body.at-ui :focus,
+body.at-ui :focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+body.at-ui :is(input, select, textarea):focus { border-color: var(--at-line) !important; }
+body.at-ui :is(button, a, [role="button"]):focus-visible { text-decoration: underline; }
+
+/* Use the page palette for Bootstrap and legacy blue accents. */
+body.at-ui {
+  --bs-primary: #AB3030;
+  --bs-primary-rgb: 171, 48, 48;
+  --bs-info: #AB3030;
+  --bs-info-rgb: 171, 48, 48;
+  --bs-link-color: #E67979;
+  --bs-link-color-rgb: 230, 121, 121;
+  --bs-link-hover-color: #F08B8B;
+}
+body.at-ui :is(.btn-primary, .btn-info) {
+  --bs-btn-bg: var(--at-red);
+  --bs-btn-border-color: var(--at-red);
+  --bs-btn-hover-bg: var(--at-red-hover);
+  --bs-btn-hover-border-color: var(--at-red-hover);
+  --bs-btn-active-bg: var(--at-red-hover);
+  --bs-btn-active-border-color: var(--at-red-hover);
+  --bs-btn-disabled-bg: var(--at-red);
+  --bs-btn-disabled-border-color: var(--at-red);
+  --bs-btn-color: #fff;
+}
+body.at-ui :is(.bg-primary, .bg-info, .text-bg-primary, .text-bg-info) {
+  background-color: var(--at-red) !important;
+}
+body.at-ui :is(.text-primary, .text-info, .link-primary, .link-info) { color: #E67979 !important; }
+body.at-ui :is(.style3sel, .style3x.fullselect, .topbar_td.style3x.fullselect,
+  .topbar_td.style3sel, #xmapSearchResultsBck) {
+  background-color: var(--at-red) !important;
+  color: #fff !important;
+}
+body.at-ui :is(.style3x.semiselect, .topbar_td.style3x.semiselect) {
+  background-color: var(--at-header) !important;
+}
+body.at-ui #MainComputerImage { filter: grayscale(1); }
+body.at-ui #connectbutton1rspan { display: none !important; }
+body.at-ui #DeskWD {
+  --bs-btn-bg: var(--at-red);
+  --bs-btn-border-color: var(--at-red);
+  --bs-btn-hover-bg: var(--at-red-hover);
+  --bs-btn-hover-border-color: var(--at-red-hover);
+}
+.at-button-primary.at-button-disconnect { background: var(--at-red-hover); }
+@media (min-width: 801px) {
+  body.at-ui:not(.login):not(.fulldesk):not(.is-mobile) #masthead { right: 48px !important; }
+  body.at-ui.at-main-view #column_l > div > [id$="title"] { padding-right: 180px; }
+  body.at-ui.at-device-list-view #p1title { padding-right: 180px; }
+  body.at-ui .at-device-top { padding-right: 180px; }
+}
