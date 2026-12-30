@@ -31,7 +31,8 @@ function setup(root, init = false, themeOnly = false, lightMode = false, darkMod
   const customJs = path.join(root, 'meshcentral-web', 'public', 'scripts', 'custom.js');
   const uiSource = path.join(__dirname, 'console-ui.js');
   const ui = fs.readFileSync(uiSource, 'utf8') + '\n' +
-    fs.readFileSync(path.join(__dirname, 'device-layout.js'), 'utf8');
+    fs.readFileSync(path.join(__dirname, 'device-layout.js'), 'utf8') + '\n' +
+    fs.readFileSync(path.join(__dirname, 'device-list-layout.js'), 'utf8');
   const svgBytes = fs.readFileSync(svgSource);
   const logoBytes = fs.readFileSync(logoSource);
   const source = fs.readFileSync(path.join(__dirname, '..', 'meshcentral-web', 'public', 'styles', 'custom.css'), 'utf8');

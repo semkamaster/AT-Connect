@@ -256,6 +256,7 @@
     }
     function refresh() {
       const view = Number(window.xxcurrentView);
+      document.body.classList.toggle('at-device-list-view', view === 1);
       const active = view >= 9 && view < 20 && !!window.currentNode;
       document.body.classList.toggle('at-device-view', active);
       const mainView = [1, 3, 4, 5, 6, 40, 41, 42, 43, 50, 51, 52, 60, 115].includes(view);

@@ -72,6 +72,7 @@ test('dark theme preserves custom scripts and installs console and logo assets o
     const svg = fs.readFileSync(path.join(images, 'atconnect-logo.svg'), 'utf8');
     assert.ok(svg.includes('data:image/png;base64,' + png.toString('base64')));
     assert.ok(content.includes('at-device-header'));
+    assert.ok(content.includes('at-grouped-devices'));
     assert.throws(() => setup(root, false, true, true, true));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

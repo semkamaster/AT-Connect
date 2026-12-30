@@ -267,6 +267,13 @@ body.login input:not([type="checkbox"]):not([type="hidden"]) { border-radius: 8p
 .at-rail, .at-device-header, .at-device-header[hidden] { display: none; }
 .at-device-header [hidden], .at-rail [hidden] { display: none !important; }
 @media (min-width: 801px) {
+  body.at-ui.at-device-list-view #column_l,
+  body.at-ui.at-device-list-view #xdevices { background: #222326 !important; }
+  body.at-ui.at-device-list-view #devListToolbarSpan { background: #222326 !important; }
+  body.at-ui.at-device-list-view #devListToolbarViewIcons {
+    margin-left: 4px !important;
+    color: #E67979;
+  }
   body.at-ui:not(.login):not(.fulldesk):not(.is-mobile) #container {
     position: relative;
     display: grid !important;
@@ -728,9 +735,9 @@ body.at-ui #p1 #RealNameCheckBox {
   width: 15px;
   height: 15px;
   flex: 0 0 15px;
-  border: 1px solid #59616D !important;
-  border-radius: 4px;
-  background: #22252A !important;
+  border: 1px solid #D8DCE2 !important;
+  border-radius: 1px;
+  background: #F7F7F7 !important;
   vertical-align: middle;
   cursor: pointer;
   box-shadow: none !important;
@@ -745,4 +752,198 @@ body.at-ui #p1 #GroupActionButton:disabled {
   color: #747B86 !important;
   border-color: var(--at-line) !important;
   opacity: 1;
+}
+
+/* Grouped device cards and toolbar */
+@media (min-width: 801px) {
+  body.at-ui.at-device-list-view:not(.fulldesk):not(.is-mobile) #masthead {
+    position: fixed !important;
+    top: 10px !important;
+    right: 24px !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+    z-index: 100;
+  }
+  body.at-ui.at-device-list-view #masthead .masthead-right { flex-direction: row; }
+  body.at-ui.at-device-list-view #masthead #userDropdownName,
+  body.at-ui.at-device-list-view #masthead #userDropdownButton .fa-chevron-down { display: inline !important; }
+  body.at-ui.at-device-list-view #masthead #userDropdownButton {
+    border: 1px solid var(--at-line);
+    border-radius: 22px;
+    padding: 5px 10px;
+    background: var(--at-header);
+  }
+  body.at-ui.at-device-list-view #masthead #userDropdownMenu {
+    top: 100% !important;
+    right: 0 !important;
+    bottom: auto !important;
+    left: auto !important;
+  }
+  body.at-ui.at-device-list-view #p1title { min-height: 48px; padding-right: 140px; }
+  body.at-ui.at-device-list-view #p1title .fs-4 { font-size: 19px !important; }
+  body.at-ui.at-device-list-view #devListToolbarSpan {
+    border-top: 1px solid var(--at-line);
+    border-bottom: 1px solid var(--at-line);
+    padding: 12px 0 !important;
+    margin-bottom: 18px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  body.at-ui.at-device-list-view #devListToolbar:not(.visually-hidden) {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  body.at-ui.at-device-list-view #devListToolbarSpan .btn,
+  body.at-ui.at-device-list-view #devListToolbarSpan #SearchInput,
+  body.at-ui.at-device-list-view #devListToolbarSpan select {
+    background-color: var(--at-sidebar) !important;
+    border: 1px solid var(--at-line) !important;
+    border-radius: 7px;
+    color: var(--at-text) !important;
+    min-height: 32px;
+    font-size: 13px;
+  }
+  body.at-ui.at-device-list-view #devListToolbarSpan #SearchInput { width: 220px; padding: 0 10px; }
+  body.at-ui.at-device-list-view #devListToolbarSpan #GroupActionButton:disabled { color: #777E88 !important; }
+  body.at-ui.at-device-list-view #p1 .DeviceCheckbox,
+  body.at-ui.at-device-list-view #p1 #RealNameCheckBox {
+    width: 14px;
+    height: 14px;
+    border: 1px solid #D8DCE2 !important;
+    border-radius: 1px;
+    background: #F7F7F7 !important;
+    opacity: 1;
+  }
+  body.at-ui.at-device-list-view #p1 .DeviceCheckbox:checked,
+  body.at-ui.at-device-list-view #p1 #RealNameCheckBox:checked {
+    background: var(--at-red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='m3 8 3 3 7-7'/%3E%3C/svg%3E") center / 12px no-repeat !important;
+    border-color: var(--at-red) !important;
+  }
+  body.at-ui.at-device-list-view #xdevices.at-grouped-devices { position: relative; }
+  .at-grouped-devices div.at-group-heading {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px !important;
+    width: 100% !important;
+    min-height: 48px;
+    background: var(--at-header) !important;
+    border: 1px solid var(--at-line);
+    border-radius: 10px 10px 0 0;
+  }
+  .at-grouped-devices .at-group-heading > span:first-child { order: 4; }
+  .at-grouped-devices .at-group-heading:not(:has(> .at-group-link)) > span:first-child { margin-left: auto; }
+  .at-grouped-devices .at-group-heading > .at-group-link:first-of-type { margin-left: auto; }
+  .at-grouped-devices .at-group-heading > .at-group-link { order: 3; }
+  .at-grouped-devices .at-group-heading > i { color: #E67979; cursor: pointer; }
+  .at-grouped-devices .at-group-heading #MxMESH { font-size: 14px; font-weight: 650; color: var(--at-text); }
+  .at-grouped-devices .at-group-link {
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: rgba(171,48,48,.20);
+    color: #F08B8B !important;
+    font-size: 12px;
+    text-decoration: none;
+  }
+  .at-grouped-devices .devHeaderx {
+    display: inline-block;
+    padding: 4px 9px;
+    border: 1px solid var(--at-line);
+    border-radius: 18px;
+    background: var(--at-sidebar);
+    color: var(--at-muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .at-grouped-devices .at-group-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 265px), 1fr));
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    background: var(--at-sidebar);
+    border: 1px solid var(--at-line);
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+  }
+  .at-grouped-devices [name="xxdevice1"] {
+    box-sizing: border-box;
+    position: relative !important;
+    width: 100% !important;
+    height: 68px !important;
+    padding: 8px !important;
+    background: var(--at-header);
+    border: 1px solid var(--at-line);
+    border-radius: 10px;
+  }
+  .at-grouped-devices [name="xxdevice1"] > table {
+    width: calc(100% - 65px) !important;
+    background: transparent !important;
+  }
+  .at-grouped-devices [name="xxdevice1"] table,
+  .at-grouped-devices [name="xxdevice1"] td { background: transparent !important; }
+  .at-grouped-devices [name="xxdevice1"] .g1t,
+  .at-grouped-devices [name="xxdevice1"] .g2t { display: none; }
+  .at-grouped-devices [name="xxdevice1"] .e2t { padding-left: 8px; }
+  .at-grouped-devices [name="xxdevice1"] .e1t {
+    width: auto !important;
+    max-width: 100%;
+    font-size: 14px;
+    font-weight: 650;
+    color: var(--at-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .at-grouped-devices [name="xxdevice1"] .e2t > div:nth-child(2) {
+    color: var(--at-green);
+    font-size: 12px;
+  }
+  .at-grouped-devices .at-device-offline .e2t > div:nth-child(2) { color: var(--at-muted) !important; }
+  .at-grouped-devices .at-device-offline .DeviceCheckbox { background: #C8CBD0 !important; }
+  .at-grouped-devices .at-device-card-icon {
+    position: relative;
+    width: 40px !important;
+    height: 40px !important;
+    border: 1px solid var(--at-line);
+    border-radius: 9px;
+    background: var(--at-sidebar) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E67979' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='13' rx='2'/%3E%3Cpath d='M8 21h8m-4-4v4'/%3E%3C/svg%3E") center / 21px no-repeat !important;
+  }
+  .at-grouped-devices .at-device-card-icon::after {
+    content: "";
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--at-header);
+    border-radius: 50%;
+    background: var(--at-green);
+  }
+  .at-grouped-devices .at-device-offline .at-device-card-icon { filter: grayscale(1); opacity: .65; }
+  .at-grouped-devices .at-device-offline .at-device-card-icon::after { background: var(--at-muted); }
+  .at-card-actions {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    display: flex;
+    gap: 5px;
+  }
+  .at-card-actions button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--at-line);
+    border-radius: 6px;
+    background: var(--at-sidebar);
+    color: #E67979;
+    font: 16px/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .at-card-actions button:hover { background: var(--at-workspace); }
 }
