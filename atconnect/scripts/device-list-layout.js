@@ -43,7 +43,7 @@
           if (link.textContent !== label[1]) link.textContent = label[1];
         }
       }
-      const count = header.querySelector('.devHeaderx');
+      const count = header.querySelector('.devHeaderx:not(.at-subgroup-count)');
       if (count) {
         const match = count.textContent.match(/\d+/);
         if (match) {
@@ -58,6 +58,18 @@
         button.className = 'at-group-link at-subgroup-add';
         button.textContent = '+ Подгруппа';
         button.addEventListener('click', event => { event.stopPropagation(); openSubgroup(id); });
+        header.append(button);
+      }
+      if (id && typeof window.GetMeshRights === 'function' && (window.GetMeshRights(window.meshes[id]) & 1) &&
+          !header.querySelector('.at-group-move')) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'at-group-link at-group-move';
+        button.textContent = 'Переместить';
+        button.addEventListener('click', event => {
+          event.stopPropagation();
+          window.atDeviceGroupTree?.openMove(id, window, document);
+        });
         header.append(button);
       }
     }
@@ -77,6 +89,39 @@
       }
       if (!blocks.size) return;
       const order = window.atDeviceGroupTree.orderGroups([...blocks.keys()].map(id => ({ id, parent: window.meshes[id].parent })));
+      const childCounts = new Map();
+      for (const id of blocks.keys()) {
+        const parent = window.meshes[id].parent;
+        if (blocks.has(parent)) childCounts.set(parent, (childCounts.get(parent) || 0) + 1);
+      }
+      for (const [id, elements] of blocks) {
+        const root = elements[0];
+        const header = root.matches('.DevSt') ? root : root.querySelector('.DevSt');
+        if (!header) continue;
+        const count = childCounts.get(id) || 0;
+        let badge = header.querySelector('.at-subgroup-count');
+        if (count && !badge) {
+          badge = document.createElement('span');
+          badge.className = 'devHeaderx at-subgroup-count';
+          header.append(badge);
+        }
+        if (badge) {
+          const label = count + ' ' + (plurals.select(count) === 'one' ? 'подгруппа' : plurals.select(count) === 'few' ? 'подгруппы' : 'подгрупп');
+          if (badge.textContent !== label) badge.textContent = label;
+          if (!count) badge.remove();
+        }
+        // Native empty groups have a table containing the “no devices” message.
+        // Hide that message only when the group actually contains subgroups.
+        if (root.tagName === 'TABLE') {
+          const body = root.querySelector('div[id^="DevxCol"]');
+          if (body) {
+            const row = body.closest('tr');
+            const note = row && !row.contains(header) ? row : body;
+            note.classList.toggle('at-tree-empty-note', count > 0);
+            header.classList.toggle('at-container-group', count > 0);
+          }
+        }
+      }
       let visibilityChanged = false;
       for (const { id, ancestors } of order) {
         const hidden = ancestors.some(parent => !!window.CollapsedGroups?.[parent]);
@@ -132,6 +177,7 @@
       if (actions.children.length) card.append(actions);
     }
     function refresh() {
+      window.atDeviceGroupTree?.installMessages(window);
       const desktop = window.matchMedia('(min-width: 801px)').matches;
       if (Number(window.xxcurrentView) === 1 && view.value !== '1' &&
           typeof window.onDeviceViewChange === 'function') {

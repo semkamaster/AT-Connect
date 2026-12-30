@@ -19,6 +19,21 @@ const driveType = { 0: "Unknown", 1: "No Root Directory", 2: "Removable Disk", 3
 const conversionStatus = { "-1": "Unknown", 0: "Fully Decrypted", 1: "Fully Encrypted", 2: "Encryption In Progress", 3: "Decryption In Progress", 4: "Encryption Paused", 5: "Decryption Paused" };
 const protectionStatus = { 0: "Off", 1: "On", 2: "Locked"};
 
+// Validate a move before changing the stored group. A null destination means root.
+function ValidateDeviceGroupMove(meshes, mesh, destination, domainId, canEdit) {
+    if (destination === null) return null;
+    var target = (typeof destination == 'string') ? meshes[destination] : null;
+    if (!target || target.deleted != null || target.domain !== domainId || !canEdit(target)) return 'Invalid destination group or access denied';
+    var seen = new Set([mesh._id]), cursor = target;
+    while (cursor) {
+        if (seen.has(cursor._id)) return 'Group hierarchy cannot contain cycles';
+        seen.add(cursor._id);
+        cursor = cursor.parent ? meshes[cursor.parent] : null;
+    }
+    return null;
+}
+module.exports.ValidateDeviceGroupMove = ValidateDeviceGroupMove;
+
 // Construct a MeshAgent object, called upon connection
 module.exports.CreateMeshUser = function (parent, db, ws, req, args, domain, user) {
     const fs = require('fs');
@@ -2548,10 +2563,22 @@ module.exports.CreateMeshUser = function (parent, db, ws, req, args, domain, use
                     change = '';
 
                     // Check if this user has rights to do this
-                    if ((parent.GetMeshRights(user, mesh) & MESHRIGHT_EDITMESH) == 0) return;
+                    if ((parent.GetMeshRights(user, mesh) & MESHRIGHT_EDITMESH) == 0) { if (command.responseid != null) { try { ws.send(JSON.stringify({ action: 'editmesh', responseid: command.responseid, result: 'Access denied' })); } catch (ex) { } } return; }
                     if ((command.meshid.split('/').length != 3) || (command.meshid.split('/')[1] != domain.id)) return; // Invalid domain, operation only valid for current domain
 
+                    // A group can be moved without changing its devices or access links.
+                    // Validate the entire destination chain before modifying any fields.
+                    var moveParent = Object.prototype.hasOwnProperty.call(command, 'parent');
+                    if (moveParent) {
+                        var moveError = ValidateDeviceGroupMove(parent.meshes, mesh, command.parent, domain.id, function (target) { return (parent.GetMeshRights(user, target) & MESHRIGHT_EDITMESH) != 0; });
+                        if (moveError) { if (command.responseid != null) { try { ws.send(JSON.stringify({ action: 'editmesh', responseid: command.responseid, result: moveError })); } catch (ex) { } } break; }
+                    }
                     var changesids = [];
+                    if (moveParent && (mesh.parent || null) !== command.parent) {
+                        change = 'Device group "' + mesh.name + '" moved';
+                        changesids.push(8);
+                        if (command.parent === null) { delete mesh.parent; } else { mesh.parent = command.parent; }
+                    }
                     if ((common.validateString(command.meshname, 1, 128) == true) && (command.meshname != mesh.name)) { change = 'Device group name changed from "' + mesh.name + '" to "' + command.meshname + '"'; changesids.push(1); mesh.name = command.meshname; }
                     if ((common.validateString(command.desc, 0, 1024) == true) && (command.desc != mesh.desc)) { if (change != '') change += ' and description changed'; else change += 'Device group "' + mesh.name + '" description changed'; changesids.push(2); mesh.desc = command.desc; }
                     if ((common.validateInt(command.flags) == true) && (command.flags != mesh.flags)) { if (change != '') change += ' and flags changed'; else change += 'Device group "' + mesh.name + '" flags changed'; changesids.push(3); mesh.flags = command.flags; }
@@ -2602,6 +2629,7 @@ module.exports.CreateMeshUser = function (parent, db, ws, req, args, domain, use
                     if (change != '') {
                         db.Set(mesh);
                         var event = { etype: 'mesh', userid: user._id, username: user.name, meshid: mesh._id, name: mesh.name, mtype: mesh.mtype, desc: mesh.desc, flags: mesh.flags, consent: mesh.consent, action: 'meshchange', links: mesh.links, msgid: 142, msgArgs: [mesh.name, changesids], msg: change, domain: domain.id, invite: mesh.invite, expireDevs: command.expireDevs, relayid: mesh.relayid };
+                        if (changesids.indexOf(8) >= 0) { event.parent = mesh.parent || null; }
                         if(user._id === req.session.userid && req.session.tokenUser != null && req.session.tokenName != null) {
                             event.tokenName = req.session.tokenName; event.tokenUser = req.session.tokenUser;
                         }

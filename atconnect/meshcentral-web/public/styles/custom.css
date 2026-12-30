@@ -755,6 +755,10 @@ body.at-ui #p1 #GroupActionButton:disabled {
 }
 
 /* Grouped device cards and toolbar */
+body.at-ui #xdevices .at-tree-empty-note { display: none !important; }
+body.at-ui #xdevices .at-container-group > a.at-group-link { display: none !important; }
+body.at-ui #at-move-group-target { margin: 8px 0; }
+body.at-ui #at-move-group-status { color: var(--at-muted); font-size: 13px; }
 @media (max-width: 800px) {
   .at-tree-mobile .at-tree-hidden { display: none !important; }
   .at-tree-mobile .at-tree-child {
@@ -762,7 +766,7 @@ body.at-ui #p1 #GroupActionButton:disabled {
     width: calc(100% - var(--at-tree-depth, 1) * 10px) !important;
     box-sizing: border-box;
   }
-  .at-tree-mobile .at-subgroup-add {
+  .at-tree-mobile .at-subgroup-add, .at-tree-mobile .at-group-move {
     margin-left: 6px;
     padding: 3px 7px;
     border: 0;

@@ -1,7 +1,12 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { orderGroups, openSubgroup } = require('../scripts/device-group-tree');
+const { orderGroups, openSubgroup, moveDestinations } = require('../scripts/device-group-tree');
+const fs = require('node:fs');
+const path = require('node:path');
+const serverPath = ['../../meshuser.js', '../meshcentral-source/meshuser.js']
+  .map(p => path.resolve(__dirname, p)).find(p => fs.existsSync(p));
+const { ValidateDeviceGroupMove } = require(serverPath);
 
 test('places stores beneath their organization regardless of incoming order', () => {
   const result = orderGroups([
@@ -51,4 +56,20 @@ test('does not open a subgroup dialog without group creation permission', () => 
   openSubgroup('org', { userinfo: { siteadmin: 64 }, meshes: { org: {} },
     account_createMesh() { opened = true; }, account_createMeshEx() {} }, {});
   assert.equal(opened, false);
+});
+
+test('moving a group rejects itself, descendants, other domains and unauthorized targets', () => {
+  const meshes = {
+    org: { _id: 'org', domain: '' }, store: { _id: 'store', parent: 'org', domain: '' },
+    section: { _id: 'section', parent: 'store', domain: '' }, other: { _id: 'other', domain: '' },
+    foreign: { _id: 'foreign', domain: 'other' }, deleted: { _id: 'deleted', domain: '', deleted: 1 },
+    denied: { _id: 'denied', domain: '' }
+  };
+  const canEdit = m => m._id !== 'denied';
+  for (const target of ['org', 'store', 'section', 'foreign', 'deleted', 'denied', 'missing', 7]) {
+    assert.ok(ValidateDeviceGroupMove(meshes, meshes.org, target, '', canEdit), String(target));
+  }
+  assert.equal(ValidateDeviceGroupMove(meshes, meshes.org, 'other', '', canEdit), null);
+  assert.equal(ValidateDeviceGroupMove(meshes, meshes.store, null, '', canEdit), null);
+  assert.deepEqual(moveDestinations('org', meshes, canEdit).map(m => m._id), ['other']);
 });
