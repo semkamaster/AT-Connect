@@ -17,7 +17,7 @@ test('preserves settings and backs up files on repeated setup', () => {
     setup(root);
     const cfg = JSON.parse(fs.readFileSync(result.config));
     assert.equal(cfg.settings.port, 4443);
-    assert.equal(cfg.domains[''].title, 'atconnect');
+    assert.equal(cfg.domains[''].title, 'AT-connect');
     assert.equal(cfg.domains[''].agentCustomization.serviceName, 'atconnect');
     assert.ok(fs.readdirSync(data).some(f => f.startsWith('config.json.bak-')));
     assert.equal(fs.readFileSync(result.css, 'utf8').split('/* atconnect managed theme start */').length, 2);

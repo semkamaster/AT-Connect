@@ -44,7 +44,7 @@ function setup(root, init = false, themeOnly = false, lightMode = false, darkMod
   if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) throw new Error('Invalid config.json');
   if (!themeOnly) {
     const domain = objectAt(objectAt(cfg, 'domains'), '');
-    setKey(domain, 'title', 'atconnect');
+    setKey(domain, 'title', 'AT-connect');
     setKey(domain, 'siteStyle', 3);
     const agent = objectAt(domain, 'agentCustomization');
     for (const [key, value] of Object.entries({

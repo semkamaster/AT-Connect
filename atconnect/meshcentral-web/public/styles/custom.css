@@ -41,7 +41,7 @@ html body:not(.login) #NoMeshesPanel {
   height: 40px;
   flex: 0 0 40px;
   border-radius: 9px;
-  background: url("../images/atconnect-logo.svg") center / contain no-repeat;
+  background: url("../images/atconnect-logo.svg?v=4") center / contain no-repeat;
 }
 #page_leftbar {
   background: var(--at-sidebar) !important;
@@ -248,7 +248,7 @@ body.login #logincell::before {
   height: 76px;
   margin: 0 auto 12px;
   border-radius: 16px;
-  background: url("../images/atconnect-logo.svg") center / contain no-repeat;
+  background: url("../images/atconnect-logo.svg?v=4") center / contain no-repeat;
 }
 body.login #loginpanel, body.login #createpanel, body.login #resetpanel {
   border-radius: 14px;

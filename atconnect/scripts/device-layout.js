@@ -1,3 +1,24 @@
+// Keep the browser tab and favicon consistent with the AT-connect branding.
+(() => {
+  function applyBranding() {
+    const updateTitle = () => {
+      const title = document.title.replace(/atconnect|at-connect|meshcentral/gi, 'AT-connect');
+      if (title !== document.title) document.title = title;
+    };
+    updateTitle();
+    const title = document.querySelector('title');
+    if (title) new MutationObserver(updateTitle).observe(title, { childList: true, characterData: true, subtree: true });
+    let icons = [...document.querySelectorAll('link[rel~="icon"]')];
+    if (!icons.length) {
+      const icon = document.createElement('link');
+      icon.rel = 'icon'; document.head.append(icon); icons = [icon];
+    }
+    icons.forEach(icon => { icon.type = 'image/png'; icon.href = 'images/atconnect-logo.png?v=4'; });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyBranding, { once: true });
+  else applyBranding();
+})();
+
 // Device workspace for the MeshCentral modern interface.
 (() => {
   const icons = {
@@ -65,9 +86,10 @@
     const rail = el('nav', 'at-rail');
     rail.setAttribute('aria-label', 'Основная навигация');
     const mark = el('div', 'at-rail-mark');
-    mark.setAttribute('aria-label', 'AT-Connect');
+    mark.setAttribute('aria-label', 'AT-connect');
+    mark.title = 'AT-connect';
     const logo = el('img');
-    logo.src = 'images/atconnect-logo.png?v=3';
+    logo.src = 'images/atconnect-logo.png?v=4';
     logo.alt = '';
     mark.append(logo);
     rail.append(mark);
