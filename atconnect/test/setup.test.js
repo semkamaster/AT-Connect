@@ -68,6 +68,7 @@ test('dark theme preserves custom scripts and installs console and logo assets o
     assert.ok(content.includes('window.existing = true;'));
     assert.equal(content.split('/* atconnect managed console start */').length, 2);
     assert.ok(fs.readFileSync(path.join(root, 'meshcentral-web/public/images/atconnect-logo.svg'), 'utf8').includes('#AB3030'));
+    assert.ok(content.includes('at-device-header'));
     assert.throws(() => setup(root, false, true, true, true));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

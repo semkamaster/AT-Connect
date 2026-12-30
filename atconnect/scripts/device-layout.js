@@ -1,0 +1,284 @@
+// Device workspace for the MeshCentral modern interface.
+(() => {
+  const icons = {
+    devices: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+    account: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+    events: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+    files: '<path d="M3 6h7l2 3h9v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    users: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2m1-17a4 4 0 0 1 0 8m2 3a6 6 0 0 1 3 6"/>',
+    server: '<rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/><path d="M7 7h1m-1 10h1"/>',
+    summary: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    desktop: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+    terminal: '<path d="m4 6 6 6-6 6m9 0h7"/>',
+    software: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    registry: '<path d="M9 3h6v6H9zM3 15h6v6H3zm12 0h6v6h-6zM12 9v3m-6 3v-3h12v3"/>',
+    console: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m6 0h5"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>'
+  };
+  function icon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.8');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = icons[name] || icons.info;
+    return svg;
+  }
+  const menu = [
+    ['LeftMenuMyDevices', 'devices', 'Устройства'], ['LeftMenuMyUsers', 'users', 'Пользователи'],
+    ['LeftMenuMyEvents', 'events', 'События'], ['LeftMenuMyFiles', 'files', 'Файлы'],
+    ['LeftMenuMyServer', 'server', 'Сервер'], ['LeftMenuMyAccount', 'account', 'Профиль']
+  ];
+  const tabs = [
+    ['MainDev', 10, 'summary', 'Сводка'], ['MainDevDesktop', 11, 'desktop', 'Рабочий стол'],
+    ['MainDevTerminal', 12, 'terminal', 'Терминал'], ['MainDevFiles', 13, 'files', 'Файлы'],
+    ['MainDevRegistry', 9, 'registry', 'Реестр'], ['MainDevApps', 18, 'software', 'Программное обеспечение'],
+    ['MainDevEvents', 16, 'events', 'События'], ['MainDevInfo', 17, 'info', 'Подробности'],
+    ['MainDevAmt', 14, 'desktop', 'Intel AMT'], ['MainDevConsole', 15, 'console', 'Консоль'],
+    ['MainDevPlugins', 19, 'software', 'Плагины']
+  ];
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  };
+  const available = node => !!node && !node.hidden && getComputedStyle(node).display !== 'none';
+  function start() {
+    const container = document.getElementById('container');
+    const column = document.getElementById('column_l');
+    const submenu = document.getElementById('MainSubMenuSpan');
+    if (!container || !column || !submenu || !document.getElementById('p10html')) return;
+    if (document.getElementById('at-device-header')) return;
+    document.body.classList.add('at-ui');
+
+    const rail = el('nav', 'at-rail');
+    rail.setAttribute('aria-label', 'Основная навигация');
+    const mark = el('div', 'at-rail-mark');
+    mark.setAttribute('aria-label', 'AT-Connect');
+    mark.innerHTML = '<svg viewBox="0 0 900 900" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path stroke-width="56" d="M704 705 C573 767 387 770 269 704 C179 653 120 569 120 440 C120 357 162 300 208 257 C277 193 365 149 447 126 C503 110 558 112 607 121 C705 139 764 190 764 280 C764 384 743 476 688 476 C653 476 640 450 640 413 L640 376 L503 376"/>' +
+      '<path stroke-width="52" d="M551 281 L551 500 C551 543 571 564 641 551"/>' +
+      '<path stroke="none" fill="currentColor" fill-rule="evenodd" d="M442 348 C457 348 468 360 468 375 L468 555 C468 570 457 581 442 581 C431 581 423 574 419 562 C400 575 376 584 348 584 C282 584 234 535 234 468 C234 399 286 347 357 347 C380 347 403 352 419 360 C425 352 432 348 442 348 Z M416 427 C403 408 385 399 357 399 C315 399 287 428 287 468 C287 506 311 532 348 532 C378 532 401 516 416 492 Z"/></svg>';
+    rail.append(mark);
+    const railButtons = [];
+    for (const [id, symbol, label] of menu) {
+      const b = el('button', 'at-rail-button');
+      b.dataset.menu = id;
+      b.type = 'button'; b.title = label; b.setAttribute('aria-label', label);
+      b.append(icon(symbol));
+      b.addEventListener('click', () => document.getElementById(id)?.click());
+      rail.append(b); railButtons.push([id, b]);
+    }
+    container.prepend(rail);
+
+    const header = el('section', 'at-device-header');
+    header.id = 'at-device-header';
+    const top = el('div', 'at-device-top');
+    const back = el('button', 'at-back', '←');
+    back.type = 'button'; back.title = 'Назад'; back.setAttribute('aria-label', 'Назад');
+    back.addEventListener('click', () => { if (typeof window.goBack === 'function') window.goBack(); });
+    const title = el('div', 'at-device-heading');
+    const name = el('h1', 'at-device-name');
+    const meta = el('div', 'at-device-meta');
+    const status = el('span', 'at-device-status');
+    const dot = el('span', 'at-status-dot');
+    const statusText = el('span');
+    status.append(dot, statusText);
+    const detail = el('span', 'at-device-detail');
+    meta.append(status, detail); title.append(name, meta);
+    const actions = el('div', 'at-device-actions');
+    const connect = el('button', 'at-button at-button-primary', 'Подключить');
+    connect.type = 'button';
+    connect.addEventListener('click', () => {
+      const tab = document.getElementById('MainDevDesktop');
+      if (!available(tab) || typeof window.go !== 'function') return;
+      if (window.xxcurrentView !== 11) window.go(11);
+      requestAnimationFrame(() => {
+        const button = document.getElementById('connectbutton1');
+        if (button && !button.disabled && button.getClientRects().length) button.click();
+      });
+    });
+    const actionWrap = el('div', 'at-action-wrap');
+    const actionToggle = el('button', 'at-button', 'Действия ▾');
+    actionToggle.type = 'button'; actionToggle.setAttribute('aria-expanded', 'false');
+    const actionMenu = el('div', 'at-action-menu');
+    actionMenu.hidden = true;
+    function closeActions() { actionMenu.hidden = true; actionToggle.setAttribute('aria-expanded', 'false'); }
+    actionToggle.addEventListener('click', () => {
+      actionMenu.hidden = !actionMenu.hidden;
+      actionToggle.setAttribute('aria-expanded', String(!actionMenu.hidden));
+    });
+    document.addEventListener('click', e => { if (!actionWrap.contains(e.target)) closeActions(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeActions(); });
+    const tools = el('div', 'at-title-tools');
+    actionWrap.append(actionToggle, actionMenu); actions.append(connect, actionWrap, tools);
+    top.append(back, title, actions);
+    const tabBar = el('nav', 'at-device-tabs');
+    tabBar.setAttribute('aria-label', 'Разделы устройства');
+    header.append(top, tabBar);
+    column.prepend(header);
+    const tabButtons = [];
+    for (const [id, view, symbol, label] of tabs) {
+      const b = el('button', 'at-device-tab');
+      b.type = 'button'; b.append(icon(symbol), el('span', '', label));
+      b.addEventListener('click', () => {
+        closeActions();
+        if (available(document.getElementById(id)) && typeof window.go === 'function') window.go(view);
+      });
+      tabBar.append(b); tabButtons.push([id, view, b]);
+    }
+    const summary = document.getElementById('p10html');
+    function arrangeSummary() {
+      const rows = [...summary.querySelectorAll('.row')].filter(row =>
+        row.parentElement === summary || (row.parentElement?.tagName === 'TABLE' && row.parentElement.parentElement === summary));
+      if (!rows.length) return;
+      const grid = el('div', 'at-summary-grid');
+      const system = el('section', 'at-summary-card');
+      const point = el('section', 'at-summary-card');
+      system.append(el('div', 'at-card-heading', 'Сведения о системе'));
+      point.append(el('div', 'at-card-heading', 'Карточка устройства'));
+      for (const row of rows) {
+        const label = row.firstElementChild?.textContent?.trim() || '';
+        const isPoint = /^(name|os name|hostname|group|description|tags|имя|имя ос|имя хоста|группа|описание|теги|название|хост|имя в ос)$/i.test(label);
+        row.classList.add('at-summary-row');
+        (isPoint ? point : system).append(row);
+      }
+      if (system.children.length > 1) grid.append(system);
+      if (point.children.length > 1) grid.append(point);
+      summary.prepend(grid);
+    }
+    const power = document.getElementById('p10html2');
+    function arrangePower() {
+      if (!power || power.querySelector('.at-power-chart')) return;
+      const table = power.querySelector('table');
+      if (!table || !table.tBodies.length) return;
+      const rows = [...table.tBodies[0].rows].reverse();
+      if (!rows.length) return;
+      const chart = el('div', 'at-power-chart');
+      const width = Math.max(1, document.getElementById('column_l').offsetWidth - 192);
+      for (const row of rows) {
+        const segments = [...row.querySelectorAll('.pwState')];
+        const onWidth = segments.filter(s => s.classList.contains('pwsBlack'))
+          .reduce((sum, s) => sum + (parseFloat(s.style.width) || 0), 0);
+        const percent = Math.min(100, Math.round(onWidth / width * 100));
+        const item = el('div', 'at-power-item');
+        const value = el('span', 'at-power-value', segments.length ? percent + '%' : '—');
+        const track = el('div', 'at-power-track');
+        const bar = el('div', 'at-power-bar');
+        bar.style.height = (segments.length ? percent : 0) + '%';
+        track.append(bar);
+        item.append(value, track, el('span', 'at-power-date', row.cells[0]?.textContent.trim() || ''));
+        chart.append(item);
+      }
+      const heading = el('div', 'at-card-heading', 'Состояние питания за 7 дней');
+      const details = el('details', 'at-power-details');
+      details.append(el('summary', '', 'Подробности'), table);
+      power.replaceChildren(heading, chart, details);
+    }
+    let actionSignature = '';
+    let titleTools = [];
+    function refreshTools(view) {
+      const title = document.getElementById('p' + view + 'title');
+      const originals = title ? [...title.querySelectorAll('[onclick]')].filter(n =>
+        !n.closest('[id$="BackButton"], .fs-4, .fs-4 *') && !n.getAttribute('onclick').includes('goBack') && available(n)) : [];
+      if (originals.length === titleTools.length && originals.every((n, i) => n === titleTools[i])) return;
+      titleTools = originals;
+      tools.replaceChildren();
+      for (const original of originals) {
+        const label = original.classList.contains('fa-maximize') ? '⛶' :
+          original.classList.contains('fa-rotate-right') ? '↻' :
+          original.classList.contains('fa-chart-line') ? 'График' : 'Инструменты';
+        const button = el('button', 'at-button', label);
+        button.type = 'button';
+        button.title = original.title || label;
+        button.setAttribute('aria-label', button.title);
+        button.addEventListener('click', () => { if (original.isConnected) original.click(); });
+        tools.append(button);
+      }
+    }
+    function refreshActions() {
+      const originals = [...summary.querySelectorAll('input[type="button"], button')]
+        .filter(n => !n.closest('.at-summary-card') && !n.disabled);
+      const signature = originals.map(n => n.value || n.textContent).join('\n');
+      if (signature !== actionSignature || actionMenu._originals?.some((n, i) => n !== originals[i])) {
+        actionSignature = signature; actionMenu.replaceChildren(); actionMenu._originals = originals;
+        for (const original of originals) {
+          const b = el('button', 'at-menu-item', original.value || original.textContent);
+          b.type = 'button';
+          b.addEventListener('click', () => { closeActions(); if (original.isConnected) original.click(); });
+          actionMenu.append(b);
+        }
+      }
+      actionWrap.hidden = originals.length === 0;
+    }
+    function refresh() {
+      const view = Number(window.xxcurrentView);
+      const active = view >= 9 && view < 20 && !!window.currentNode;
+      document.body.classList.toggle('at-device-view', active);
+      header.hidden = !active;
+      for (const [id, b] of railButtons) {
+        const native = document.getElementById(id);
+        const topMenu = document.getElementById(id.replace('LeftMenu', 'MainMenu'));
+        b.hidden = !available(topMenu || native);
+        b.classList.toggle('active', !!native && (native.classList.contains('lbbuttonsel') || native.classList.contains('lbbuttonsel2')));
+      }
+      if (!active) { closeActions(); return; }
+      const node = window.currentNode;
+      name.textContent = node.name || node.host || 'Устройство';
+      const group = window.meshes?.[node.meshid]?.name;
+      const address = (node.ip || node.host || '') !== node.name ? (node.ip || node.host || '') : '';
+      detail.textContent = [group, address].filter(Boolean).join(' • ');
+      const online = !!node.conn;
+      status.classList.toggle('offline', !online);
+      statusText.textContent = online ? 'В сети' : 'Не в сети';
+      back.hidden = !available(document.getElementById('p10BackButton'));
+      connect.hidden = !available(document.getElementById('MainDevDesktop'));
+      for (const [id, target, b] of tabButtons) {
+        b.hidden = !available(document.getElementById(id));
+        b.classList.toggle('active', view === target);
+        if (view === target) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      }
+      if (window.matchMedia('(min-width: 801px)').matches && !document.body.classList.contains('is-mobile')) {
+        arrangeSummary(); arrangePower();
+      } else {
+        const grid = summary.querySelector('.at-summary-grid');
+        if (grid) grid.replaceWith(...grid.querySelectorAll('.at-summary-row'));
+        const table = power?.querySelector('.at-power-details table');
+        if (table) power.replaceChildren(table);
+      }
+      refreshActions(); refreshTools(view);
+    }
+    let pending = false;
+    const schedule = () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; refresh(); });
+    };
+    const observer = new MutationObserver(schedule);
+    observer.observe(submenu, { attributes: true, subtree: true, attributeFilter: ['style', 'class'] });
+    observer.observe(summary, { childList: true });
+    if (power) observer.observe(power, { childList: true });
+    for (const [id] of menu) {
+      const n = document.getElementById(id);
+      if (n) observer.observe(n, { attributes: true, attributeFilter: ['style', 'class'] });
+      const topMenu = document.getElementById(id.replace('LeftMenu', 'MainMenu'));
+      if (topMenu) observer.observe(topMenu, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
+    for (let i = 9; i < 20; i++) {
+      const n = document.getElementById('p' + i);
+      if (n) observer.observe(n, { attributes: true, attributeFilter: ['style'] });
+    }
+    window.addEventListener('popstate', schedule);
+    window.addEventListener('resize', schedule);
+    document.addEventListener('mouseup', schedule, true);
+    refresh();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+})();
