@@ -277,8 +277,9 @@ body.login :is(#loginpanel, #createpanel, #resetpanel) input:not([type="hidden"]
   background: #1F232A !important; color: #F5F6F8 !important; font: 15px/1.4 system-ui, sans-serif;
 }
 body.login :is(#loginpanel, #createpanel, #resetpanel) input::placeholder { color: #939BA7; opacity: 1; }
-body.login :is(#loginpanel, #createpanel, #resetpanel) input:focus-visible {
-  outline: 2px solid #D46C6C !important; outline-offset: 2px; border-color: #D46C6C !important;
+body.login :is(#loginpanel, #createpanel, #resetpanel) input:not([type="button"]):not([type="submit"]):focus {
+  outline: none !important; box-shadow: none !important; border-color: #505764 !important;
+  background: #303640 !important;
 }
 body.login #loginButton {
   box-sizing: border-box; width: 100% !important; min-height: 44px; margin-top: 12px;
@@ -286,6 +287,7 @@ body.login #loginButton {
   color: #FFF !important; font: 600 15px/1.3 system-ui, sans-serif; cursor: pointer;
 }
 body.login #loginButton:hover { background: var(--at-red-hover) !important; }
+body.login #loginButton:focus-visible { outline: none !important; filter: brightness(1.15); }
 body.login #logincell a, body.login #flink a { color: #E39898 !important; }
 body.login #logincell input:-webkit-autofill {
   -webkit-text-fill-color: #F5F6F8; box-shadow: 0 0 0 1000px #1F232A inset;
