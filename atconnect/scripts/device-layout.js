@@ -14,6 +14,28 @@
       icon.rel = 'icon'; document.head.append(icon); icons = [icon];
     }
     icons.forEach(icon => { icon.type = 'image/png'; icon.href = 'images/atconnect-logo.png?v=4'; });
+    if (document.body.classList.contains('login')) {
+      const cell = document.getElementById('logincell');
+      if (cell && !cell.querySelector('.at-login-brand')) {
+        const nativeTitle = [...cell.children].find(n => n.tagName === 'DIV' && !n.id && n.nextElementSibling?.id === 'loginpanel');
+        if (nativeTitle) nativeTitle.classList.add('at-login-native-title');
+        const brand = document.createElement('header');
+        brand.className = 'at-login-brand';
+        const logo = document.createElement('img');
+        logo.src = 'images/atconnect-logo.png?v=4'; logo.alt = '';
+        const name = document.createElement('h1'); name.textContent = 'AT-connect';
+        const caption = document.createElement('p'); caption.textContent = 'Консоль управления';
+        brand.append(logo, name, caption);
+        cell.prepend(brand);
+        for (const [id, labelText] of [['username', 'Имя пользователя'], ['password', 'Пароль']]) {
+          const input = document.getElementById(id);
+          if (!input || !input.closest('#loginpanel')) continue;
+          const label = document.createElement('label');
+          label.className = 'at-login-field-label'; label.htmlFor = id; label.textContent = labelText;
+          input.before(label);
+        }
+      }
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyBranding, { once: true });
   else applyBranding();
