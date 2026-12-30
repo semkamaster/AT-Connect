@@ -48,9 +48,10 @@ function setup(root, init = false, themeOnly = false, lightMode = false, darkMod
     setKey(domain, 'siteStyle', 3);
     const agent = objectAt(domain, 'agentCustomization');
     for (const [key, value] of Object.entries({
-      displayName: 'atconnect', description: 'atconnect background service',
+      displayName: 'AT-connect', description: 'AT-connect background service',
       companyName: 'atconnect', serviceName: 'atconnect',
-      installText: 'Install atconnect', fileName: 'atconnect'
+      installText: 'Install AT-connect', fileName: 'AT-connect',
+      backgroundColor: '#2C3037', foregroundColor: '#F3F4F6'
     })) setKey(agent, key, value);
   }
   if (lightMode) setKey(objectAt(objectAt(cfg, 'domains'), ''), 'nightMode', 2);

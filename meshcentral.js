@@ -1678,6 +1678,28 @@ function CreateMeshCentralServer(config, args) {
                 if ((obj.config.domains[i].webemailspath == null) && (obj.fs.existsSync(obj.path.join(__dirname, '../meshcentral-web-' + i + '/emails')))) { obj.config.domains[i].webemailspath = obj.path.join(__dirname, '../meshcentral-web-' + i + '/emails'); }
             }
 
+            // Apply the AT-connect installer artwork to the default domain.
+            // The executable icon is applied by the native agent signing pipeline.
+            if (i === '') {
+                var brandingDir = obj.path.join(__dirname, 'atconnect', 'branding');
+                var agentImage = obj.path.join(brandingDir, 'agent-image.png');
+                var agentIcon = obj.path.join(brandingDir, 'agent-icon.ico');
+                if (obj.fs.existsSync(agentImage) && obj.fs.existsSync(agentIcon)) {
+                    var domainBrand = obj.config.domains[i];
+                    if (typeof domainBrand.agentcustomization !== 'object' || domainBrand.agentcustomization == null) { domainBrand.agentcustomization = {}; }
+                    domainBrand.agentcustomization.displayname = 'AT-connect';
+                    domainBrand.agentcustomization.filename = 'AT-connect';
+                    domainBrand.agentcustomization.installtext = 'Install AT-connect';
+                    domainBrand.agentcustomization.image = obj.path.relative(obj.datapath, agentImage);
+                    domainBrand.agentcustomization.backgroundcolor = '#2C3037';
+                    domainBrand.agentcustomization.foregroundcolor = '#F3F4F6';
+                    if (typeof domainBrand.agentfileinfo !== 'object' || domainBrand.agentfileinfo == null) { domainBrand.agentfileinfo = {}; }
+                    domainBrand.agentfileinfo.icon = obj.path.relative(obj.datapath, agentIcon);
+                    domainBrand.agentfileinfo.filedescription = 'AT-connect';
+                    domainBrand.agentfileinfo.productname = 'AT-connect';
+                }
+            }
+
             // Check agent customization if any
             if (typeof obj.config.domains[i].agentcustomization == 'object') {
                 if (typeof obj.config.domains[i].agentcustomization.displayname != 'string') { delete obj.config.domains[i].agentcustomization.displayname; } else { obj.config.domains[i].agentcustomization.displayname = obj.config.domains[i].agentcustomization.displayname.split('\r').join('').split('\n').join(''); }

@@ -19,6 +19,11 @@ test('preserves settings and backs up files on repeated setup', () => {
     assert.equal(cfg.settings.port, 4443);
     assert.equal(cfg.domains[''].title, 'AT-connect');
     assert.equal(cfg.domains[''].agentCustomization.serviceName, 'atconnect');
+    assert.equal(cfg.domains[''].agentCustomization.displayName, 'AT-connect');
+    assert.equal(cfg.domains[''].agentCustomization.fileName, 'AT-connect');
+    assert.equal(cfg.domains[''].agentCustomization.installText, 'Install AT-connect');
+    assert.equal(cfg.domains[''].agentCustomization.backgroundColor, '#2C3037');
+    assert.equal(cfg.domains[''].agentCustomization.foregroundColor, '#F3F4F6');
     assert.ok(fs.readdirSync(data).some(f => f.startsWith('config.json.bak-')));
     assert.equal(fs.readFileSync(result.css, 'utf8').split('/* atconnect managed theme start */').length, 2);
     assert.ok(fs.existsSync(path.join(root, 'meshcentral-web/public/images/atconnect-logo.png')));
