@@ -755,6 +755,23 @@ body.at-ui #p1 #GroupActionButton:disabled {
 }
 
 /* Grouped device cards and toolbar */
+@media (max-width: 800px) {
+  .at-tree-mobile .at-tree-hidden { display: none !important; }
+  .at-tree-mobile .at-tree-child {
+    margin-left: calc(var(--at-tree-depth, 1) * 10px);
+    width: calc(100% - var(--at-tree-depth, 1) * 10px) !important;
+    box-sizing: border-box;
+  }
+  .at-tree-mobile .at-subgroup-add {
+    margin-left: 6px;
+    padding: 3px 7px;
+    border: 0;
+    border-radius: 5px;
+    background: rgba(171,48,48,.20);
+    color: #F08B8B;
+    font-size: 12px;
+  }
+}
 @media (min-width: 801px) {
   body.at-ui.at-device-list-view:not(.fulldesk):not(.is-mobile) #masthead {
     position: fixed !important;
@@ -869,6 +886,28 @@ body.at-ui #p1 #GroupActionButton:disabled {
     border: 1px solid var(--at-line);
     border-top: 0;
     border-radius: 0 0 10px 10px;
+  }
+  .at-grouped-devices .at-tree-child {
+    margin-left: calc(var(--at-tree-depth, 1) * 20px);
+    width: calc(100% - var(--at-tree-depth, 1) * 20px) !important;
+    box-sizing: border-box;
+  }
+  .at-grouped-devices .at-tree-hidden { display: none !important; }
+  .at-grouped-devices td.at-group-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px !important;
+    min-height: 48px;
+    background: var(--at-header) !important;
+    border: 1px solid var(--at-line);
+    border-radius: 10px;
+  }
+  .at-grouped-devices button.at-subgroup-add {
+    order: 3;
+    border: 0;
+    cursor: pointer;
+    white-space: nowrap;
   }
   .at-grouped-devices [name="xxdevice1"] {
     box-sizing: border-box;

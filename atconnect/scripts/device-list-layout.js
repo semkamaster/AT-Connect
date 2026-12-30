@@ -19,6 +19,18 @@
       ['addLocalDeviceToMesh(', '+ Добавить устройство'], ['addDeviceToMesh(', '+ Добавить устройство'],
       ['addAmtScanToMesh(', 'Сканировать'], ['showAmtSetup(', 'Настройка']
     ];
+    function canCreateGroup() {
+      const user = window.userinfo;
+      return !!user && (user.siteadmin === 0xFFFFFFFF || (user.siteadmin & 64) === 0);
+    }
+    function openSubgroup(parentId) {
+      window.atDeviceGroupTree?.openSubgroup(parentId, window, document);
+    }
+    function groupId(header) {
+      const link = header.querySelector('#MxMESH');
+      const match = link && (link.getAttribute('onclick') || '').match(/gotoMesh\(["']([^"']+)["']/);
+      return match && window.meshes?.[match[1]] ? match[1] : null;
+    }
     function decorateHeader(header) {
       header.classList.add('at-group-heading');
       const body = header.nextElementSibling;
@@ -39,6 +51,52 @@
           if (count.textContent !== label) count.textContent = label;
         }
       }
+      const id = groupId(header);
+      if (id && canCreateGroup() && !header.querySelector('.at-subgroup-add')) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'at-group-link at-subgroup-add';
+        button.textContent = '+ Подгруппа';
+        button.addEventListener('click', event => { event.stopPropagation(); openSubgroup(id); });
+        header.append(button);
+      }
+    }
+    function arrangeGroups(headers) {
+      if (!window.atDeviceGroupTree || !window.meshes) return;
+      const blocks = new Map();
+      for (const header of headers) {
+        const id = groupId(header);
+        if (!id) continue;
+        // Empty native groups are rendered as tables, populated groups as two divs.
+        let root = header;
+        while (root.parentElement && root.parentElement !== list) root = root.parentElement;
+        if (root.parentElement !== list) continue;
+        const elements = [root];
+        if (root === header && /^DevxCol\d+$/.test(root.nextElementSibling?.id || '')) elements.push(root.nextElementSibling);
+        blocks.set(id, elements);
+      }
+      if (!blocks.size) return;
+      const order = window.atDeviceGroupTree.orderGroups([...blocks.keys()].map(id => ({ id, parent: window.meshes[id].parent })));
+      let visibilityChanged = false;
+      for (const { id, ancestors } of order) {
+        const hidden = ancestors.some(parent => !!window.CollapsedGroups?.[parent]);
+        for (const element of blocks.get(id)) {
+          if (element.classList.contains('at-tree-hidden') !== hidden) visibilityChanged = true;
+          element.classList.toggle('at-tree-hidden', hidden);
+          element.classList.toggle('at-tree-child', ancestors.length > 0);
+          const depth = String(Math.min(ancestors.length, 6));
+          if (element.style.getPropertyValue('--at-tree-depth') !== depth) element.style.setProperty('--at-tree-depth', depth);
+        }
+      }
+      const current = [...list.children].filter(element => [...blocks.values()].some(block => block.includes(element)));
+      const desired = order.flatMap(({ id }) => blocks.get(id));
+      if (current.every((element, index) => element === desired[index])) {
+        if (visibilityChanged && typeof window.onDevicesScrollEx === 'function') window.onDevicesScrollEx();
+        return;
+      }
+      const anchor = current[current.length - 1].nextSibling;
+      for (const element of desired) list.insertBefore(element, anchor);
+      if (typeof window.onDevicesScrollEx === 'function') window.onDevicesScrollEx();
     }
     function decorateCard(card) {
       const content = card.querySelector('.e2t');
@@ -80,12 +138,15 @@
         window.onDeviceViewChange(1);
       }
       const grouped = Number(window.xxcurrentView) === 1 && view.value === '1' &&
-        sort.selectedIndex === 0 && desktop;
-      list.classList.toggle('at-grouped-devices', grouped);
+        sort.selectedIndex === 0;
+      list.classList.toggle('at-grouped-devices', grouped && desktop);
+      list.classList.toggle('at-tree-mobile', grouped && !desktop);
       if (!grouped) return;
       const headers = [...list.querySelectorAll('.DevSt')];
       const newLayout = headers.some(header => !header.classList.contains('at-group-heading'));
       headers.forEach(decorateHeader);
+      arrangeGroups(headers);
+      if (!desktop) return;
       list.querySelectorAll('[name="xxdevice1"]').forEach(decorateCard);
       // Recalculate the native visible-card range after the grid changes its dimensions.
       if (newLayout && typeof window.onDevicesScrollEx === 'function') {

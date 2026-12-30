@@ -32,6 +32,7 @@ function setup(root, init = false, themeOnly = false, lightMode = false, darkMod
   const uiSource = path.join(__dirname, 'console-ui.js');
   const ui = fs.readFileSync(uiSource, 'utf8') + '\n' +
     fs.readFileSync(path.join(__dirname, 'device-layout.js'), 'utf8') + '\n' +
+    fs.readFileSync(path.join(__dirname, 'device-group-tree.js'), 'utf8') + '\n' +
     fs.readFileSync(path.join(__dirname, 'device-list-layout.js'), 'utf8');
   const svgBytes = fs.readFileSync(svgSource);
   const logoBytes = fs.readFileSync(logoSource);

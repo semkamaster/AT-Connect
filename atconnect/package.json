@@ -7,7 +7,7 @@
   "scripts": {
     "setup": "node scripts/setup.js",
     "start": "node bin/atconnect.js",
-    "test": "node --test test/setup.test.js test/device-list.test.js"
+    "test": "node --test test/setup.test.js test/device-list.test.js test/device-group-tree.test.js"
   },
   "dependencies": {
     "meshcentral": "1.3.3"
