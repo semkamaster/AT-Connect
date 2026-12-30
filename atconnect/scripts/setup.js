@@ -66,7 +66,7 @@ function setup(root, init = false, themeOnly = false, lightMode = false, darkMod
   const a = prior.indexOf(start), b = prior.indexOf(end);
   if ((a < 0) !== (b < 0) || (a >= 0 && b < a)) throw new Error('Invalid atconnect markers in custom.css');
   if (a >= 0) preserved = prior.slice(0, a) + prior.slice(b + end.length);
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-') + '-' + process.pid;
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-') + '-' + process.pid + '-' + require('node:crypto').randomUUID();
   fs.mkdirSync(data, { recursive: true });
   fs.mkdirSync(path.dirname(css), { recursive: true });
   fs.mkdirSync(path.dirname(logo), { recursive: true });
