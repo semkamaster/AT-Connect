@@ -472,14 +472,7 @@
         b.classList.toggle('active', view === target);
         if (view === target) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
       }
-      if (window.matchMedia('(min-width: 801px)').matches && !document.body.classList.contains('is-mobile')) {
-        arrangeSummary(); arrangePower();
-      } else {
-        const grid = summary.querySelector('.at-summary-grid');
-        if (grid) grid.replaceWith(...grid.querySelectorAll('.at-summary-row'));
-        const table = power?.querySelector('.at-power-details table');
-        if (table) power.replaceChildren(table);
-      }
+      arrangeSummary(); arrangePower();
       refreshActions(); refreshTools(view);
     }
     let pending = false;

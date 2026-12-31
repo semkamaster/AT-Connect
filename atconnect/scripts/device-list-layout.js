@@ -33,6 +33,19 @@
     }
     function decorateHeader(header) {
       header.classList.add('at-group-heading');
+      if (!header.querySelector('.at-group-more')) {
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'at-group-more';
+        more.textContent = '⋯';
+        more.setAttribute('aria-label', 'Действия группы ' + (header.querySelector('#MxMESH')?.textContent || ''));
+        more.setAttribute('aria-expanded', 'false');
+        more.addEventListener('click', event => {
+          event.stopPropagation();
+          more.setAttribute('aria-expanded', String(header.classList.toggle('at-expanded')));
+        });
+        header.append(more);
+      }
       const body = header.nextElementSibling;
       if (body && /^DevxCol\d+$/.test(body.id)) body.classList.add('at-group-cards');
       for (const link of header.querySelectorAll('a[onclick]')) {
@@ -178,21 +191,18 @@
     }
     function refresh() {
       window.atDeviceGroupTree?.installMessages(window);
-      const desktop = window.matchMedia('(min-width: 801px)').matches;
       if (Number(window.xxcurrentView) === 1 && view.value !== '1' &&
           typeof window.onDeviceViewChange === 'function') {
         window.onDeviceViewChange(1);
       }
       const grouped = Number(window.xxcurrentView) === 1 && view.value === '1' &&
         sort.selectedIndex === 0;
-      list.classList.toggle('at-grouped-devices', grouped && desktop);
-      list.classList.toggle('at-tree-mobile', grouped && !desktop);
+      list.classList.toggle('at-grouped-devices', grouped);
       if (!grouped) return;
       const headers = [...list.querySelectorAll('.DevSt')];
       const newLayout = headers.some(header => !header.classList.contains('at-group-heading'));
       headers.forEach(decorateHeader);
       arrangeGroups(headers);
-      if (!desktop) return;
       list.querySelectorAll('[name="xxdevice1"]').forEach(decorateCard);
       // Recalculate the native visible-card range after the grid changes its dimensions.
       if (newLayout && typeof window.onDevicesScrollEx === 'function') {
