@@ -97,6 +97,136 @@
     return n;
   };
   const available = node => !!node && !node.hidden && getComputedStyle(node).display !== 'none';
+  function installHome(mark, rail) {
+    const page = document.getElementById('p1');
+    const root = el('section', 'at-home');
+    root.hidden = true;
+    page?.prepend(root);
+    const labels = ['Статистика', 'Быстрые подключения', 'Избранное', 'Группы устройств'];
+    const key = 'atHomeWidgets';
+    // MeshCentral shares localStorage between accounts. Start from this login's server state.
+    const valid = value => Number.isInteger(+value) && +value > 0 && +value < 16;
+    let mask = valid(window.webState?.[key]) ? +window.webState[key] : 11;
+    try { localStorage.setItem(key, String(mask)); } catch {}
+    function button(label, action) {
+      const b = el('button', '', label);
+      b.type = 'button';
+      b.addEventListener('click', action);
+      return b;
+    }
+    const head = el('div', 'at-home-head');
+    const settings = el('div', 'at-home-options');
+    settings.hidden = true;
+    const edit = button('Настроить', () => {
+      settings.hidden = !settings.hidden;
+      edit.setAttribute('aria-expanded', String(!settings.hidden));
+      edit.textContent = settings.hidden ? 'Настроить' : 'Готово';
+    });
+    edit.setAttribute('aria-expanded', 'false');
+    head.append(el('h1', '', 'Домашняя страница'), edit);
+    const grid = el('div', 'at-home-grid');
+    root.append(head, settings, grid);
+    const checks = labels.map((title, index) => {
+      const label = el('label');
+      const check = el('input');
+      check.type = 'checkbox';
+      check.addEventListener('change', () => {
+        mask ^= 1 << index;
+        if (window.userinfo?.siteadmin !== 0xFFFFFFFF && (window.userinfo?.siteadmin & 1024)) {
+          edit.title = 'Настройки действуют до выхода из системы';
+        } else {
+          window.putstore?.(key, String(mask));
+        }
+        render();
+      });
+      label.append(check, document.createTextNode(title));
+      settings.append(label);
+      return check;
+    });
+    function close() {
+      if (root.hidden) return;
+      root.hidden = true;
+      page.classList.remove('at-home-open');
+      mark.removeAttribute('aria-current');
+      if (!settings.hidden) edit.click();
+    }
+    function render() {
+      if (root.hidden) return;
+      const devices = (window.nodes || []).filter(Boolean);
+      const online = devices.filter(n => n.conn);
+      const groups = window.meshes || {};
+      const counts = new Map();
+      for (const n of devices) {
+        const seen = new Set();
+        for (let id = n.meshid; id && !seen.has(id); id = groups[id]?.parent) {
+          seen.add(id);
+          counts.set(id, (counts.get(id) || 0) + 1);
+        }
+      }
+      function supportsDesktop(n) {
+        const rights = window.GetNodeRights?.(n) || 0;
+        return (rights & (8 | 256)) && (rights === 0xFFFFFFFF || !(rights & 65536)) &&
+          ((n.agent && (n.agent.caps == null || (n.agent.caps & 1))) || n.intelamt);
+      }
+      const content = document.createDocumentFragment();
+      checks.forEach((check, i) => {
+        check.checked = !!(mask & (1 << i));
+        check.disabled = mask === (1 << i);
+        if (!check.checked) return;
+        const card = el('section', 'at-home-card');
+        card.append(el('h2', '', labels[i]));
+        content.append(card);
+        if (i === 0) {
+          card.classList.add('at-home-summary');
+          const stats = el('div', 'at-home-stats');
+          ['Всего устройств', 'В сети', 'Не в сети'].forEach((text, j) => {
+            const stat = el('div');
+            stat.append(el('strong', '', String([devices.length, online.length, devices.length - online.length][j])), text);
+            stats.append(stat);
+          });
+          card.append(stats);
+          return;
+        }
+        const list = el('div', 'at-home-list');
+        card.append(list);
+        const items = i === 3 ? Object.values(groups).filter(g => g && !g.deleted && g._id) :
+          i === 2 ? devices.filter(n => window.stars?.[n._id] === 1) : online.filter(supportsDesktop);
+        items.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru', { numeric: true }));
+        for (const item of items) {
+          const row = button('', () => {
+            close();
+            if (i === 3) window.gotoMesh(item._id);
+            else window.gotoDevice(item._id, i === 1 ? 11 : 10);
+          });
+          const name = el('span', '', item.name || item.host || item._id);
+          if (i !== 3 && groups[item.meshid]?.name) name.append(el('small', '', groups[item.meshid].name));
+          row.append(name, el('span', i !== 3 && item.conn ? 'online' : '',
+            i === 3 ? 'Устройств · ' + (counts.get(item._id) || 0) : item.conn ? 'В сети' : 'Не в сети'));
+          list.append(row);
+        }
+        if (!items.length) list.append(el('p', '', ['', 'Нет доступных рабочих столов в сети', 'Добавьте устройства в избранное через групповое действие.', 'Нет доступных групп'][i]));
+      });
+      grid.replaceChildren(content);
+    }
+    mark.addEventListener('click', () => {
+      if (!page || window.xxdialogMode) return;
+      if (Number(window.xxcurrentView) !== 1) window.go(1);
+      if (Number(window.xxcurrentView) !== 1) return;
+      page.classList.add('at-home-open');
+      root.hidden = false;
+      mark.setAttribute('aria-current', 'page');
+      rail.querySelectorAll('.at-rail-button.active').forEach(b => b.classList.remove('active'));
+      render();
+    });
+    rail.addEventListener('click', e => { if (!mark.contains(e.target)) close(); }, true);
+    document.getElementById('LeftMenuMyDevices')?.addEventListener('click', close);
+    window.addEventListener('popstate', close);
+    const list = document.getElementById('xdevices');
+    if (list) new MutationObserver(() => {
+      if (!root.hidden) requestAnimationFrame(render);
+    }).observe(list, { childList: true, subtree: true });
+    return { close, get open() { return !root.hidden; } };
+  }
   function start() {
     const container = document.getElementById('container');
     const column = document.getElementById('column_l');
@@ -107,9 +237,10 @@
 
     const rail = el('nav', 'at-rail');
     rail.setAttribute('aria-label', 'Основная навигация');
-    const mark = el('div', 'at-rail-mark');
-    mark.setAttribute('aria-label', 'AT-connect');
-    mark.title = 'AT-connect';
+    const mark = el('button', 'at-rail-mark');
+    mark.type = 'button';
+    mark.setAttribute('aria-label', 'AT-connect — Домашняя страница');
+    mark.title = 'Домашняя страница';
     const logo = el('img');
     logo.src = 'images/atconnect-logo.png?v=4';
     logo.alt = '';
@@ -157,6 +288,7 @@
       rail.append(group); railButtons.push([id, b, group]);
     }
     container.prepend(rail);
+    const home = installHome(mark, rail);
 
     const header = el('section', 'at-device-header');
     header.id = 'at-device-header';
@@ -306,6 +438,7 @@
     }
     function refresh() {
       const view = Number(window.xxcurrentView);
+      if (view !== 1) home.close();
       document.body.classList.toggle('at-device-list-view', view === 1);
       const active = view >= 9 && view < 20 && !!window.currentNode;
       document.body.classList.toggle('at-device-view', active);
@@ -316,7 +449,7 @@
         const native = document.getElementById(id);
         const topMenu = document.getElementById(id.replace('LeftMenu', 'MainMenu'));
         group.hidden = !available(topMenu || native);
-        b.classList.toggle('active', !!native && (native.classList.contains('lbbuttonsel') || native.classList.contains('lbbuttonsel2')));
+        b.classList.toggle('active', !home.open && !!native && (native.classList.contains('lbbuttonsel') || native.classList.contains('lbbuttonsel2')));
       }
       if (!active) { closeActions(); return; }
       const node = window.currentNode;
