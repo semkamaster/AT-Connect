@@ -63,3 +63,16 @@ systemctl enable --now atconnect-update.timer
 Сервер передаёт агенту одноразовый краткоживущий закрытый токен, а агент скачивает файл напрямую по HTTPS с проверкой сертификата. Публичный раздел или доступ по общедоступной ссылке не нужны. Права на источник и устройство проверяются при отправке запроса и при скачивании. Для устройств, где требуется уведомление или согласие пользователя на передачу файлов, используется обычная интерактивная загрузка; закрытая прямая загрузка таких политик не обходит.
 
 Ответ «Запрос отправлен» означает только передачу команды агенту, не подтверждение записи файла. После скачивания обновите список файлов на кассе и проверьте размер. Установка ПО автоматически не запускается. Прерванную загрузку нужно проверить перед повторной отправкой.
+
+### Management panels
+
+The **Мои файлы** page distinguishes personal and device-group server storage, preserves the native file tree and permission-aware actions, and shows clickable breadcrumbs, selection counts, and a scrollable list. **Мой сервер** shows native resource charts and grouped server metrics above the permission-filtered maintenance actions. Both panels follow the AT-Connect palette (including the seasonal theme); no new server actions or data collection are added.
+
+Optional browser regression against the original template and CSS (fixture file tree and server statistics):
+
+```sh
+npm install --no-save --ignore-scripts playwright
+npx playwright install chromium webkit
+node atconnect/test/management-panels.browser.cjs
+ATCONNECT_BROWSER=webkit node atconnect/test/management-panels.browser.cjs
+```
