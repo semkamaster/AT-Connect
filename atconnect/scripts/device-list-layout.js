@@ -21,6 +21,13 @@
     }
     function decorateHeader(header) {
       header.classList.add('at-group-heading');
+      const id = groupId(header);
+      const color = id && window.meshes?.[id]?.barcolor;
+      if (typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) {
+        header.style.setProperty('--at-group-bar-color', color);
+      } else {
+        header.style.removeProperty('--at-group-bar-color');
+      }
       const body = header.nextElementSibling;
       if (body && /^DevxCol\d+$/.test(body.id)) body.classList.add('at-group-cards');
       const count = header.querySelector('.devHeaderx:not(.at-subgroup-count)');
