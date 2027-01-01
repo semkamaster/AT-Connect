@@ -6660,7 +6660,7 @@
 
         function meshActionsDropdown(meshid, items) {
             var id = 'meshActions' + encodeURIComponentEx(meshid).replace(/[^a-zA-Z0-9]/g, '');
-            return '<div class="dropdown at-mesh-actions"><button type=button class="btn btn-primary btn-sm dropdown-toggle" id="' + id + '" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-ellipsis me-1"></i>' + "Actions" + '</button><ul class="dropdown-menu dropdown-menu-end" aria-labelledby="' + id + '">' + items.join('') + '</ul></div>';
+            return '<div class="dropdown at-mesh-actions"><button type=button class="at-group-link at-mesh-action-button dropdown-toggle" id="' + id + '" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-ellipsis me-1"></i>' + "Actions" + '</button><ul class="dropdown-menu dropdown-menu-end" aria-labelledby="' + id + '">' + items.join('') + '</ul></div>';
         }
 
         function addLocalDeviceToMesh(meshid) {

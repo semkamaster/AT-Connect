@@ -14,18 +14,6 @@
     const plurals = new Intl.PluralRules('ru');
     const plural = n => plurals.select(n) === 'one' ? 'устройство' :
       plurals.select(n) === 'few' ? 'устройства' : 'устройств';
-    const linkLabels = [
-      ['addAgentToMesh(', '+ Добавить агент'], ['inviteAgentToMesh(', 'Пригласить'],
-      ['addLocalDeviceToMesh(', '+ Добавить устройство'], ['addDeviceToMesh(', '+ Добавить устройство'],
-      ['addAmtScanToMesh(', 'Сканировать'], ['showAmtSetup(', 'Настройка']
-    ];
-    function canCreateGroup() {
-      const user = window.userinfo;
-      return !!user && (user.siteadmin === 0xFFFFFFFF || (user.siteadmin & 64) === 0);
-    }
-    function openSubgroup(parentId) {
-      window.atDeviceGroupTree?.openSubgroup(parentId, window, document);
-    }
     function groupId(header) {
       const link = header.querySelector('#MxMESH');
       const match = link && (link.getAttribute('onclick') || '').match(/gotoMesh\(["']([^"']+)["']/);
@@ -33,29 +21,8 @@
     }
     function decorateHeader(header) {
       header.classList.add('at-group-heading');
-      if (!header.querySelector('.at-group-more')) {
-        const more = document.createElement('button');
-        more.type = 'button';
-        more.className = 'at-group-more';
-        more.textContent = '⋯';
-        more.setAttribute('aria-label', 'Действия группы ' + (header.querySelector('#MxMESH')?.textContent || ''));
-        more.setAttribute('aria-expanded', 'false');
-        more.addEventListener('click', event => {
-          event.stopPropagation();
-          more.setAttribute('aria-expanded', String(header.classList.toggle('at-expanded')));
-        });
-        header.append(more);
-      }
       const body = header.nextElementSibling;
       if (body && /^DevxCol\d+$/.test(body.id)) body.classList.add('at-group-cards');
-      for (const link of header.querySelectorAll('a[onclick]')) {
-        const action = link.getAttribute('onclick') || '';
-        const label = linkLabels.find(([name]) => action.includes(name));
-        if (label) {
-          link.classList.add('at-group-link');
-          if (link.textContent !== label[1]) link.textContent = label[1];
-        }
-      }
       const count = header.querySelector('.devHeaderx:not(.at-subgroup-count)');
       if (count) {
         const match = count.textContent.match(/\d+/);
@@ -63,27 +30,6 @@
           const n = Number(match[0]), label = n + ' ' + plural(n);
           if (count.textContent !== label) count.textContent = label;
         }
-      }
-      const id = groupId(header);
-      if (id && canCreateGroup() && !header.querySelector('.at-subgroup-add')) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'at-group-link at-subgroup-add';
-        button.textContent = '+ Подгруппа';
-        button.addEventListener('click', event => { event.stopPropagation(); openSubgroup(id); });
-        header.append(button);
-      }
-      if (id && typeof window.GetMeshRights === 'function' && (window.GetMeshRights(window.meshes[id]) & 1) &&
-          !header.querySelector('.at-group-move')) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'at-group-link at-group-move';
-        button.textContent = 'Переместить';
-        button.addEventListener('click', event => {
-          event.stopPropagation();
-          window.atDeviceGroupTree?.openMove(id, window, document);
-        });
-        header.append(button);
       }
     }
     function arrangeGroups(headers) {
@@ -116,12 +62,12 @@
         if (count && !badge) {
           badge = document.createElement('span');
           badge.className = 'devHeaderx at-subgroup-count';
-          header.append(badge);
         }
         if (badge) {
           const label = count + ' ' + (plurals.select(count) === 'one' ? 'подгруппа' : plurals.select(count) === 'few' ? 'подгруппы' : 'подгрупп');
           if (badge.textContent !== label) badge.textContent = label;
           if (!count) badge.remove();
+          else (header.querySelector('.at-device-group-meta') || header).prepend(badge);
         }
         // Native empty groups have a table containing the “no devices” message.
         // Hide that message only when the group actually contains subgroups.
