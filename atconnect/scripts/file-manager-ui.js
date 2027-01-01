@@ -1,6 +1,8 @@
 // AT-Connect file manager: rearrange the native controls and rows, without
 // intercepting file operations or changing the server's permissions/selection.
 (() => {
+  // CreateAgentRedirect exposes uppercase State, not the lowercase property.
+  function fileSessionConnected(session) { return session != null && session.State === 3; }
   function countFileEntries(entries) {
     let folders = 0, files = 0, selected = 0;
     for (const entry of entries) {
@@ -11,7 +13,7 @@
     return { folders, files, selected, total: folders + files };
   }
   if (typeof document === 'undefined' && typeof module === 'object' && module.exports) {
-    module.exports = { countFileEntries };
+    module.exports = { countFileEntries, fileSessionConnected };
     return;
   }
   function install() {
@@ -57,7 +59,7 @@
     controls.classList.add('at-file-controls');
     const primary = element('div', 'at-file-primary');
     primary.append(
-      nativeControl('p13FolderUp', '↑ Выше', 'На уровень выше'),
+      nativeControl('p13FolderUp', '← Назад', 'Вернуться на уровень выше'),
       nativeControl('p13NewFolderButton', '+ Папка', 'Создать папку'),
       nativeControl('p13UploadButton', '↑ Загрузить', 'Загрузить файлы на устройство'),
       nativeControl('p13DownloadButton', '↓ Скачать', 'Скачать выбранные файлы')
@@ -65,6 +67,16 @@
     const libraryButton = element('button', 'at-file-control at-file-library-button', '↑ Из хранилища сервера');
     libraryButton.type = 'button';
     libraryButton.title = 'Перенести файл из «Моих файлов» напрямую на устройство';
+    const quickActions = element('div', 'at-file-primary at-file-quick-actions');
+    for (const [id, label, title] of [
+      ['p13CopyButton', 'Копировать', 'Копировать выбранные файлы'],
+      ['p13PasteButton', 'Вставить', 'Вставить в текущую папку'],
+      ['p13ZipButton', 'Сжать (ZIP)', 'Сжать выбранные файлы или папки в ZIP'],
+      ['p13UnzipButton', 'Распаковать', 'Распаковать выбранный архив']
+    ]) {
+      const node = nativeControl(id, label, title);
+      if (node) quickActions.append(node);
+    }
     const selection = element('div', 'at-file-selection');
     const count = element('span', 'at-file-count');
     count.setAttribute('role', 'status');
@@ -79,10 +91,6 @@
       ['p13ViewFileButton', 'Редактировать'],
       ['p13OpenButton', 'Открыть на ПК', 'Открыть файл или папку на удалённом ПК'],
       ['p13CutButton', 'Вырезать'],
-      ['p13CopyButton', 'Копировать'],
-      ['p13PasteButton', 'Вставить'],
-      ['p13ZipButton', 'Архивировать'],
-      ['p13UnzipButton', 'Распаковать'],
       ['p13FindButton', 'Найти файлы', 'Поиск файлов на устройстве'],
       ['p13DeleteFileButton', 'Удалить']
     ]) {
@@ -114,10 +122,10 @@
     sortLabel.append(sorting); sizeLabel.append(size);
     viewGrid.append(sortLabel, sizeLabel); viewMenu.append(viewSummary, viewGrid);
     menus.append(actionMenu, viewMenu);
-    controls.append(primary, libraryButton, selection, menus);
+    controls.append(primary, quickActions, libraryButton, selection, menus);
     function transferContext() {
       const node = window.currentNode, session = window.files;
-      if (Number(window.xxcurrentView) !== 13 || !node || !session || session.state !== 3 ||
+      if (Number(window.xxcurrentView) !== 13 || !node || !session || !fileSessionConnected(session) ||
           session.contype === 2 || window.filesNode?._id !== node._id || !(node.conn & 1) ||
           node.mtype !== 2 || upload.disabled || !window.p13filetree ||
           !(window.userinfo?.siteadmin & 8) || (window.features & 8)) return null;
@@ -334,7 +342,7 @@
       pending = false;
       const active = Number(window.xxcurrentView) === 13;
       document.body.classList.toggle('at-files-view', active);
-      const connected = pathRow.style.display !== 'none' && (window.files == null || window.files.state === 3);
+      const connected = pathRow.style.display !== 'none' && fileSessionConnected(window.files);
       page.classList.toggle('at-files-connected', connected);
       status.dataset.atFilesOnline = connected ? 'true' : 'false';
       libraryButton.hidden = !(window.userinfo?.siteadmin & 8) || Boolean(window.features & 8);
