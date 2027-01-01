@@ -81,6 +81,8 @@ test('dark theme preserves custom scripts and installs console and logo assets o
     assert.ok(content.includes('function brandLabel'));
     assert.ok(content.includes('function countFileEntries'));
     assert.ok(content.includes('function winterSeason'));
+    assert.ok(content.includes('function setupStorage'));
+    assert.ok(content.includes('function setupServer'));
     assert.throws(() => setup(root, false, true, true, true));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
