@@ -186,3 +186,19 @@ test('file manager summary counts native file checkboxes without changing select
   assert.deepEqual(countFileEntries([]), { folders: 0, files: 0, selected: 0, total: 0 });
   assert.equal(countFileEntries([{ kind: '999', checked: true }]).selected, 1);
 });
+
+test('file manager tracks the native agent redirect State through connection and disconnect', () => {
+  const { fileSessionConnected } = require('../scripts/file-manager-ui');
+  const redirect = { State: 0 };
+  assert.equal(fileSessionConnected(redirect), false);
+  redirect.State = 1;
+  assert.equal(fileSessionConnected(redirect), false);
+  redirect.State = 2;
+  assert.equal(fileSessionConnected(redirect), false);
+  redirect.State = 3;
+  assert.equal(fileSessionConnected(redirect), true);
+  assert.equal(fileSessionConnected({ state: 3 }), false);
+  redirect.State = 0;
+  assert.equal(fileSessionConnected(redirect), false);
+  assert.equal(fileSessionConnected(null), false);
+});
