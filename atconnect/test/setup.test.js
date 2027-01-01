@@ -78,6 +78,7 @@ test('dark theme preserves custom scripts and installs console and logo assets o
     assert.ok(svg.includes('data:image/png;base64,' + png.toString('base64')));
     assert.ok(content.includes('at-device-header'));
     assert.ok(content.includes('at-grouped-devices'));
+    assert.ok(content.includes('function brandLabel'));
     assert.throws(() => setup(root, false, true, true, true));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
@@ -116,4 +117,56 @@ test('agent maintenance actions use native messages for the selected online devi
   assert.equal(agentConsoleCapabilities(15, node, node, -1, 2, '2', false).agentChannel, false);
   assert.equal(agentConsoleCapabilities(15, node, node, -1, 2, '1', true).agentChannel, false);
   assert.equal(agentConsoleAction('unknown', full, full), null);
+});
+
+test('AT-Connect branding changes presentation names but preserves technical identifiers', () => {
+  const { brandLabel } = require('../scripts/branding-ui');
+  const cases = [
+    ['MeshCore v6', 'AT-Connect Core v6'],
+    ['Mesh Agent Console', 'AT-Connect Agent Console'],
+    ['MeshCentral Version', 'AT-Connect Version'],
+    ['Обновление MeshAgent', 'Обновление AT-Connect Agent'],
+    ['MeshCentral Ассистент для Windows', 'Ассистент агента для Windows'],
+    ['MeshCentral Router Links', 'TCP Router Links'],
+    ['Mesh Ретранслятор', 'Ретранслятор агента'],
+    ['Remote Mesh User', 'Remote Device User'],
+    ['Состояние Mesh-агента', 'Состояние агента AT-Connect'],
+    ['MeshCentral.', 'AT-Connect.'],
+    ['MeshAgent.exe', 'MeshAgent.exe'],
+    ['MeshCentralRouter.exe', 'MeshCentralRouter.exe'],
+    ['meshagent', 'meshagent'],
+    ['chmod +x meshagent', 'chmod +x meshagent'],
+    ['/opt/meshcentral/meshcentral.js', '/opt/meshcentral/meshcentral.js'],
+    ['meshcentral-data', 'meshcentral-data'],
+    ['MeshCentralServerUpdate', 'MeshCentralServerUpdate'],
+    ['https://meshcentral.com/meshcentral', 'https://meshcentral.com/meshcentral'],
+    ['MeshCommander JSON', 'MeshCommander JSON'],
+    ['Copyright MeshCentral', 'Copyright MeshCentral'],
+    ['fork of MeshCentral', 'fork of MeshCentral']
+  ];
+  for (const [source, expected] of cases) {
+    assert.equal(brandLabel(source), expected, source);
+    assert.equal(brandLabel(expected), expected, 'idempotent: ' + expected);
+  }
+});
+
+test('release translation overlay preserves lookup keys and technical text', () => {
+  const { brandTranslations } = require('../scripts/branding-ui');
+  const dictionary = { strings: [
+    { en: 'MeshCentral Version', ru: 'Версия MeshCentral', xloc: ['default3'] },
+    { en: 'Mesh Agent', ru: 'Mesh Agent' },
+    { en: 'Connect using MeshAgent remote desktop', ru: 'Подключиться с помощью MeshAgent' },
+    { en: 'APK version of the MeshAgent' },
+    { en: 'chmod +x meshagent', ru: 'chmod +x meshagent' },
+    { en: 'Copyright MeshCentral', ru: 'Copyright MeshCentral' }
+  ] };
+  const expectedKeys = dictionary.strings.map(entry => entry.en);
+  brandTranslations(dictionary);
+  assert.deepEqual(dictionary.strings.map(entry => entry.en), expectedKeys);
+  assert.deepEqual(dictionary.strings[0], { en: 'MeshCentral Version', ru: 'Версия AT-Connect', xloc: ['default3'] });
+  assert.equal(dictionary.strings[1].ru, 'AT-Connect Agent');
+  assert.equal(dictionary.strings[2].ru, 'Подключиться с помощью AT-Connect Agent');
+  assert.equal(dictionary.strings[3].ru, 'APK version of the AT-Connect Agent');
+  assert.equal(dictionary.strings[4].ru, 'chmod +x meshagent');
+  assert.equal(dictionary.strings[5].ru, 'Copyright MeshCentral');
 });

@@ -33,7 +33,8 @@ function setup(root, init = false, themeOnly = false, lightMode = false, darkMod
   const ui = fs.readFileSync(uiSource, 'utf8') + '\n' +
     fs.readFileSync(path.join(__dirname, 'device-layout.js'), 'utf8') + '\n' +
     fs.readFileSync(path.join(__dirname, 'device-group-tree.js'), 'utf8') + '\n' +
-    fs.readFileSync(path.join(__dirname, 'device-list-layout.js'), 'utf8');
+    fs.readFileSync(path.join(__dirname, 'device-list-layout.js'), 'utf8') + '\n' +
+    fs.readFileSync(path.join(__dirname, 'branding-ui.js'), 'utf8');
   const svgBytes = fs.readFileSync(svgSource);
   const logoBytes = fs.readFileSync(logoSource);
   const source = fs.readFileSync(path.join(__dirname, '..', 'meshcentral-web', 'public', 'styles', 'custom.css'), 'utf8');
