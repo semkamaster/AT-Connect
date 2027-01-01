@@ -2574,7 +2574,45 @@ body.at-ui:not(.login):not(.fulldesk) #masthead #notificationBadge { top: 0 !imp
 }
 body.at-ui:not(.login):not(.fulldesk) #masthead #userDropdownImage { margin: 0; flex-shrink: 0; }
 @media (min-width: 801px) {
-  body.at-ui:not(.login):not(.fulldesk) #container #column_l :is(#p2title,#p20title,#p21title,#p30title,#p31title) { padding-right: 230px !important; }
+  body.at-ui:not(.login):not(.fulldesk) #container #column_l :is(#p1title,#p2title,#p20title,#p21title,#p30title,#p31title,[id$="title"]) { padding-right: 230px !important; }
+}
+
+/* Account control: remove the square wrapper and keep its pill inside the page heading space. */
+body.at-ui:not(.login):not(.fulldesk) #container #masthead {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  padding: 0 !important;
+  pointer-events: none;
+}
+body.at-ui:not(.login):not(.fulldesk) #container #masthead .masthead-right,
+body.at-ui:not(.login):not(.fulldesk) #container #masthead .user-menu-container,
+body.at-ui:not(.login):not(.fulldesk) #container #masthead #userDropdown {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  padding: 0 !important;
+  pointer-events: auto;
+}
+body.at-ui:not(.login):not(.fulldesk) #container #masthead #userDropdown {
+  overflow: visible !important;
+}
+body.at-ui:not(.login):not(.fulldesk) #container #masthead #userDropdownButton {
+  border: 1px solid var(--at-line) !important;
+  border-radius: 999px !important;
+  background: var(--at-header) !important;
+  box-shadow: none !important;
+}
+@media (min-width: 801px) {
+  body.at-ui:not(.login):not(.fulldesk) #container #column_l > div > [id$="title"] { padding-right: 230px !important; }
+}
+@media (max-width: 800px) {
+  body.at-ui:not(.login):not(.fulldesk) #container #column_l :is(#p1title,#p2title,#p20title,#p21title,#p30title,#p31title,[id$="title"]) { padding-right: 62px !important; }
 }
 
 /* My Account: preserve permission-controlled native containers and controls. */
