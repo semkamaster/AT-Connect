@@ -138,6 +138,45 @@ html body:not(.login) .dropdown-item:focus { background-color: var(--at-workspac
 html body #footer { background: transparent !important; border: 0; color: var(--at-muted); }
 #termsLinkFooter { display: none !important; }
 
+/* Keep the account control readable in the legacy page header too. */
+#logoutControlSpan2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  max-width: min(360px, calc(100vw - 96px));
+  overflow: hidden;
+  padding: 0 11px;
+  border: 1px solid rgba(111, 151, 134, 0.72);
+  border-radius: 999px;
+  background: rgba(23, 35, 31, 0.94);
+  color: #f3f7f5;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#logoutControlSpan2:empty {
+  display: none;
+}
+
+#logoutControlSpan2 a,
+#logoutControlSpan2 .LogoffLinkColor {
+  color: #f3f7f5 !important;
+}
+
+#logoutControlSpan2 a:focus-visible,
+#logoutControlSpan2 span:focus-visible {
+  outline: 2px solid #dcebe3;
+  outline-offset: 3px;
+}
+
+@media (max-width: 767.98px) {
+  #logoutControlSpan2 {
+    max-width: calc(100vw - 96px);
+    font-size: 12px;
+  }
+}
+
 /* Console shell. Native controls and output retain their IDs and handlers. */
 #at-console-layout {
   display: grid;
