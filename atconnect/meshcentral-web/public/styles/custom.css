@@ -1518,3 +1518,147 @@ body.at-ui.at-device-list-view #column_l #p1.at-home-open > :not(.at-home) { dis
   }
   body.at-ui.at-desktop-view:not(.fulldesk) #column_l_bottomgap { display: none; }
 }
+
+/* Agent console: the native mobile table expects a flex parent, which the
+   reference wrapper used to starve of height. Give output its own scroll area
+   and let the existing content column scroll when the phone is short. */
+#p15:has(> #at-console-layout) {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  min-width: 0;
+}
+#at-console-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  grid-template-areas: "actions actions" "terminal reference";
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+  padding: 12px 0;
+}
+#at-console-layout.at-console-server {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "terminal";
+}
+#at-console-layout [hidden] { display: none !important; }
+.at-console-actions {
+  grid-area: actions;
+  background: var(--at-header);
+  border: 1px solid var(--at-line);
+  border-radius: 12px;
+  padding: 12px;
+  min-width: 0;
+}
+.at-console-action-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.at-console-action-heading strong { font-size: 15px; color: var(--at-text); }
+.at-console-connection { font-size: 12px; color: var(--at-muted); white-space: nowrap; }
+.at-console-connection::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
+.at-console-connection[data-online="true"] { color: var(--at-green); }
+.at-console-action-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.at-console-action, .at-console-chip, .at-console-tool, .at-console-send {
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid var(--at-line);
+  border-radius: 8px;
+  color: var(--at-text);
+  background: var(--at-sidebar);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.at-console-action:hover, .at-console-chip:hover, .at-console-tool:hover { background: var(--at-workspace); }
+.at-console-primary, .at-console-send { background: #972b2e; border-color: #b83d40; color: #fff; }
+.at-console-primary:hover, .at-console-send:hover { background: #ac3034; }
+#at-console-layout button:disabled { opacity: .48; cursor: not-allowed; }
+.at-console-message { color: var(--at-muted); font-size: 12px; line-height: 1.4; margin: 9px 0; overflow-wrap: anywhere; }
+.at-console-quick { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.at-console-quick-label { color: var(--at-muted); font-size: 12px; }
+.at-console-chip { font-size: 12px; font-weight: 500; min-height: 32px; padding: 5px 9px; }
+#at-console-reference {
+  grid-area: reference;
+  max-height: none;
+  padding: 12px;
+  overflow: visible;
+}
+#at-console-reference > summary { cursor: pointer; display: flex; gap: 7px; align-items: center; margin: 0; }
+#at-console-reference > summary::before { content: "▸"; color: var(--at-muted); }
+#at-console-reference[open] > summary::before { content: "▾"; }
+#at-console-reference > summary .at-reference-count { margin-left: auto; white-space: nowrap; }
+#at-console-reference[open] > summary { margin-bottom: 10px; }
+#at-console-reference:not([open]) > :not(summary) { display: none; }
+.at-reference-list { max-height: clamp(200px, 50dvh, 480px); overflow-y: auto; }
+.at-reference-note { margin: 0 0 8px; line-height: 1.4; }
+#at-console-layout #consoleTable {
+  grid-area: terminal;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  margin: 0;
+}
+#at-console-layout #consoleTable > tbody { display: block !important; height: auto !important; }
+#at-console-layout #consoleTable > tbody > tr {
+  display: block !important; width: 100% !important; flex: none !important; height: auto !important;
+}
+#at-console-layout #consoleTable > tbody > tr > td { display: block !important; width: 100% !important; box-sizing: border-box; }
+#at-console-layout #consoleTable .areaHead { display: flex !important; flex-wrap: wrap; justify-content: space-between; gap: 8px; border: 0; padding: 10px; }
+#at-console-layout #p15statetext { color: var(--at-muted); flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
+.at-console-header-tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; min-width: 0; margin-left: 0 !important; }
+#at-console-layout #p15coreName { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+#at-console-layout #p15uploadCore { min-height: 36px; margin: 0 !important; white-space: normal; font-size: 12px; }
+#at-console-layout #p15agentConsole { height: auto !important; max-height: none !important; overflow: hidden !important; }
+#at-console-layout #p15agentConsoleText {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: clamp(220px, 44dvh, 520px) !important;
+  max-height: none !important;
+  overflow: auto !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+  word-break: normal !important;
+  margin: 0;
+}
+#at-console-layout #p15agentConsoleText:empty::before { content: "Здесь появится ответ агента"; color: var(--at-muted); }
+#at-console-layout #consoleTable .areaFoot { padding: 9px; }
+#at-console-layout #consoleTable .areaFoot table, #at-console-layout #consoleTable .areaFoot table > tbody { display: block; width: 100%; }
+#at-console-layout .at-console-entry-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; }
+#at-console-layout .at-console-entry-row > td { width: auto !important; min-width: 0; padding: 0 !important; }
+#at-console-layout .at-console-entry-row > .at-console-input-cell { flex: 1 1 120px; }
+#at-console-layout .at-console-spacer { display: none !important; }
+#at-console-layout #p15consoleText { width: 100%; min-width: 0; height: 38px; font-size: 14px; }
+#at-console-layout #id_p15consoleClear { min-height: 36px; font-size: 12px; }
+#at-console-layout #p15outputselect { max-width: 100%; font-size: 13px; }
+@media (max-width: 800px) {
+  #at-console-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "actions" "terminal" "reference";
+    gap: 10px;
+    padding: 10px 0;
+  }
+  #at-console-layout.at-console-server { grid-template-areas: "terminal"; }
+  #at-console-layout #p15agentConsoleText { height: clamp(150px, 24dvh, 280px) !important; padding: 10px !important; }
+  body.at-console-device-view #at-console-layout #p15statetext { display: none !important; }
+  #at-console-layout .at-console-header-tools { width: 100%; justify-content: flex-start; align-items: center; }
+  #at-console-layout #p15coreName { flex: 0 1 auto !important; }
+  #at-console-layout #p15uploadCore, #at-console-layout .at-console-tool { flex: 1 1 120px; }
+  #at-console-layout .at-console-entry-row > .at-console-input-cell { min-width: 105px; }
+  #at-console-layout #id_p15consoleClear { min-height: 36px; }
+  body.at-ui.at-console-device-view:not(.fulldesk) .at-device-top { padding: 8px 10px; gap: 8px; }
+  body.at-ui.at-console-device-view:not(.fulldesk) .at-device-top .at-device-detail { display: none; }
+  .at-console-action, .at-console-chip, .at-console-tool, .at-console-send,
+  #at-console-layout #p15uploadCore, #at-console-layout #id_p15consoleClear,
+  #at-console-layout #p15consoleText, #at-console-layout #p15outputselect { min-height: 44px; }
+  #at-console-layout #p15consoleText, #at-reference-search { font-size: 16px; }
+  #at-console-reference > summary { min-height: 44px; }
+  #at-console-layout .at-console-entry-row > .at-console-input-cell { flex-basis: calc(100% - 112px); }
+  #at-console-layout .at-console-entry-row > .at-console-send-cell { flex: 0 0 auto; }
+
+}
+
+#at-console-reference .at-console-quick { margin-bottom: 10px; }

@@ -81,3 +81,39 @@ test('dark theme preserves custom scripts and installs console and logo assets o
     assert.throws(() => setup(root, false, true, true, true));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+test('agent maintenance actions use native messages for the selected online device', () => {
+  const { agentConsoleCapabilities, agentConsoleAction } = require('../scripts/console-ui');
+  const node = { _id: 'node/demo/pos', conn: 1 };
+  const full = agentConsoleCapabilities(15, node, node, -1, 2, '1', false);
+  assert.equal(full.canUpdate, true);
+  assert.equal(full.canRestart, true);
+  assert.equal(full.agentChannel, true);
+  assert.deepEqual(agentConsoleAction('update', full, full), { action: 'updateAgents', nodeids: [node._id] });
+  assert.deepEqual(agentConsoleAction('restart', full, full), { action: 'msg', type: 'console', nodeid: node._id, value: 'service restart' });
+  const consoleOnly = agentConsoleCapabilities(15, node, node, 16, 2, '1', false);
+  assert.equal(consoleOnly.canUpdate, false);
+  assert.equal(agentConsoleAction('update', consoleOnly, full), null);
+  assert.equal(agentConsoleAction('update', full, consoleOnly), null);
+  assert.equal(consoleOnly.canRestart, true);
+  const noRights = agentConsoleCapabilities(15, node, node, 8, 2, '1', false);
+  assert.equal(agentConsoleAction('restart', full, noRights), null);
+  const offline = { ...node, conn: 16 };
+  for (const denied of [
+    agentConsoleCapabilities(15, offline, offline, -1, 2, '2', false),
+    agentConsoleCapabilities(15, node, node, -1, 0, '1', false),
+    agentConsoleCapabilities(115, node, 'server', -1, 2, '1', false),
+    agentConsoleCapabilities(15, node, { _id: 'node/demo/other' }, -1, 2, '1', false)
+  ]) {
+    assert.equal(denied.canRestart, false);
+    assert.equal(denied.canUpdate, false);
+    assert.equal(denied.agentChannel, false);
+    assert.equal(agentConsoleAction('restart', full, denied), null);
+  }
+  const other = { ...node, _id: 'node/demo/other' };
+  const switched = agentConsoleCapabilities(15, other, other, -1, 2, '1', false);
+  assert.equal(agentConsoleAction('restart', full, switched), null);
+  assert.equal(agentConsoleCapabilities(15, node, node, -1, 2, '2', false).agentChannel, false);
+  assert.equal(agentConsoleCapabilities(15, node, node, -1, 2, '1', true).agentChannel, false);
+  assert.equal(agentConsoleAction('unknown', full, full), null);
+});
