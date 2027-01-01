@@ -79,6 +79,7 @@ test('dark theme preserves custom scripts and installs console and logo assets o
     assert.ok(content.includes('at-device-header'));
     assert.ok(content.includes('at-grouped-devices'));
     assert.ok(content.includes('function brandLabel'));
+    assert.ok(content.includes('function countFileEntries'));
     assert.throws(() => setup(root, false, true, true, true));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
@@ -169,4 +170,19 @@ test('release translation overlay preserves lookup keys and technical text', () 
   assert.equal(dictionary.strings[3].ru, 'APK version of the AT-Connect Agent');
   assert.equal(dictionary.strings[4].ru, 'chmod +x meshagent');
   assert.equal(dictionary.strings[5].ru, 'Copyright MeshCentral');
+});
+
+test('file manager summary counts native file checkboxes without changing selection', () => {
+  const { countFileEntries } = require('../scripts/file-manager-ui');
+  const entries = [
+    { kind: '999', checked: false },
+    { kind: 999, checked: true },
+    { kind: '3', checked: true },
+    { kind: 3, checked: false }
+  ];
+  const original = JSON.stringify(entries);
+  assert.deepEqual(countFileEntries(entries), { folders: 2, files: 2, selected: 2, total: 4 });
+  assert.equal(JSON.stringify(entries), original);
+  assert.deepEqual(countFileEntries([]), { folders: 0, files: 0, selected: 0, total: 0 });
+  assert.equal(countFileEntries([{ kind: '999', checked: true }]).selected, 1);
 });

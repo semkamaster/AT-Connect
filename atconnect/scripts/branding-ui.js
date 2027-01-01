@@ -6,7 +6,7 @@
   const PROTECTED = [
     'script', 'style', 'pre', 'code', 'kbd', 'samp', 'textarea', '[contenteditable]:not([contenteditable="false"])',
     '[data-at-no-brand]', '.copyright', '.license', '#p15agentConsoleText', '#termarea3x', '#p12terminal',
-    '#p13filetable', '#p9filetable', '#xdevices', '#p3users', '#p10html2', '#p16events',
+    '#p13filetable', '#p9filetable', '#p5filetable', '#p13currentpath', '#p9currentpath', '#p5currentpath', '#xdevices', '#p3users', '#p10html2', '#p16events',
     '.at-device-name', '.at-device-detail', '#p18html table',
     '.at-group-heading', '.at-device-card', '#p18html .at-value', '#p10html .at-value'
   ].join(',');
