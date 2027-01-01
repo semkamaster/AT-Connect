@@ -393,10 +393,184 @@
     refreshRows();
   }
 
+  function setupAccount() {
+    const panel = q('p2'), info = q('p2info'), profile = q('p2AccountImageFrame'),
+      security = q('p2AccountSecurity'), actions = q('p2AccountActions'), groups = q('p2meshes'),
+      tokens = q('p2logintokens'), createGroup = info?.querySelector(':scope > #p2createMeshLink1'), noGroups = q('p2noMeshFound');
+    if (!panel || !info || !profile || !security || !actions || !groups || !tokens || !createGroup || !noGroups || panel.classList.contains('at-account-ready')) return;
+    const securityBody = security.querySelector(':scope > div');
+    const actionBody = actions.querySelector('.mL');
+    const groupHeading = [...info.children].find(el => el.tagName === 'STRONG');
+    if (!securityBody || !actionBody || !groupHeading) return;
+    title('p2title','Моя учётная запись','Управляйте профилем, безопасностью и доступными группами устройств.');
+
+    // Keep the server-controlled visibility of the original profile frame.
+    const name = element('strong','at-account-name','Мой профиль');
+    const profileLabel = element('div','at-account-profile-label');
+    profileLabel.append(name,element('span','at-management-subtitle','Персональные настройки'));
+    const image = q('p2AccountImage');
+    const avatar = element('div','at-account-avatar');
+    if (image) {
+      image.alt = 'Изображение профиля';
+      profile.insertBefore(avatar,image);
+      avatar.append(image);
+      profile.insertBefore(profileLabel,avatar.nextSibling);
+      const markDefault = () => {
+        const src = image.getAttribute('src') || '';
+        avatar.classList.toggle('at-account-avatar-fallback',!src || /(?:^|\/)user-256\.png(?:[?#]|$)/.test(src) || (image.complete && image.naturalWidth === 0));
+      };
+      image.addEventListener('error',markDefault);
+      image.addEventListener('load',markDefault);
+      new MutationObserver(markDefault).observe(image,{attributes:true,attributeFilter:['src']});
+      markDefault();
+    }
+    avatar.dataset.initial = '•';
+    const nativeName = q('userDropdownName');
+    if (nativeName) {
+      const syncName = () => {
+        const value = nativeName.textContent.trim();
+        name.textContent = value || 'Мой профиль';
+        avatar.dataset.initial = Array.from(value)[0]?.toLocaleUpperCase() || '•';
+      };
+      new MutationObserver(syncName).observe(nativeName,{childList:true,characterData:true,subtree:true});
+      syncName();
+    }
+    const imageLink = profile.querySelector('a');
+    if (imageLink) imageLink.textContent = 'Изменить фото';
+
+    // Restyle existing security rows and their real native check marks.
+    const securityTitle = security.querySelector('p strong');
+    if (securityTitle) securityTitle.textContent = 'Безопасность';
+    securityBody.classList.add('at-account-security-grid');
+    for (const row of [...securityBody.children]) {
+      if (row.tagName === 'DIV' && row.querySelector('a')) row.classList.add('at-account-security-row');
+    }
+    const looseLogin = [...securityBody.children].find(el => el.tagName === 'SPAN' && el.querySelector('a[onclick*="account_viewPreviousLogins"]'));
+    if (looseLogin) {
+      const marker = looseLogin.previousElementSibling;
+      const row = element('div','at-account-security-row');
+      securityBody.insertBefore(row,looseLogin);
+      if (marker?.classList.contains('p2AccountActions')) row.append(marker);
+      row.append(looseLogin);
+    }
+    const labels = {
+      account_managePhone: 'Номер телефона',
+      account_manageAuthEmail: 'Двухфакторная защита по email',
+      account_manageAuthApp: 'Приложение-аутентификатор',
+      account_manageAuthDuo: 'Аутентификация Duo',
+      account_manageHardwareOtp: 'Ключи безопасности',
+      account_managePushAuthDev: 'Push-аутентификация',
+      account_manageMessaging: 'Мессенджеры',
+      account_manageOtp: 'Резервные коды',
+      account_viewPreviousLogins: 'История входов',
+      account_showVerifyEmail: 'Подтвердить email',
+      account_enableNotifications: 'Включить веб-уведомления',
+      account_showLocalizationSettings: 'Язык и регион',
+      account_showAccountNotifySettings: 'Настройки уведомлений',
+      account_showChangeEmail: 'Изменить email',
+      account_showChangePassword: 'Изменить пароль',
+      account_showDeleteAccount: 'Удалить учётную запись',
+      account_createLoginToken: 'Создать токен входа',
+      account_showThemesSwitcher: 'Тема оформления',
+      showIconCustomization: 'Настройка значков'
+    };
+    for (const link of [...security.querySelectorAll('a[onclick]'),...actions.querySelectorAll('a[onclick]')]) {
+      const handler = link.getAttribute('onclick') || '';
+      const label = Object.entries(labels).find(([key]) => handler.includes(key + '('));
+      if (label) link.textContent = label[1];
+      link.classList.add('at-account-link');
+      if (handler.includes('account_showDeleteAccount(')) link.classList.add('at-account-danger');
+    }
+    for (const br of [...securityBody.querySelectorAll('br'),...actionBody.querySelectorAll('br')]) br.remove();
+
+    // Move complete native action containers, never an action out of its permission-controlled ancestor.
+    const settingsGroup = element('section','at-account-action-group');
+    const settingsGrid = element('div','at-account-action-grid');
+    settingsGroup.append(element('h3','','Настройки профиля'),settingsGrid);
+    const accessGroup = element('section','at-account-action-group');
+    const accessGrid = element('div','at-account-action-grid');
+    accessGroup.append(element('h3','','Пароль и доступ'),accessGrid);
+    for (const node of [...actionBody.children]) {
+      const access = ['verifyEmailId','p2AccountPassActions','accountCreateLoginTokenSpan'].includes(node.id);
+      (access ? accessGrid : settingsGrid).append(node);
+    }
+    const passActions = q('p2AccountPassActions');
+    if (passActions) {
+      const password = passActions.querySelector('a[onclick*="account_showChangePassword"]');
+      const deadline = q('p2nextPasswordUpdateTime');
+      if (password && deadline) {
+        const passwordRow = element('span','at-account-password-row');
+        passActions.insertBefore(passwordRow,password);
+        passwordRow.append(password,deadline);
+      }
+    }
+    const actionTitle = actions.querySelector('p strong');
+    if (actionTitle) actionTitle.textContent = 'Управление аккаунтом';
+    actionBody.replaceWith(settingsGroup,accessGroup);
+    const settings = element('div','at-account-settings');
+    info.insertBefore(settings,security);
+    settings.append(security,actions);
+
+    // Preserve actual native group's create button, links, counts, and rights labels.
+    const groupSection = element('section','at-account-groups');
+    const groupHead = element('div','at-account-group-head');
+    groupHeading.textContent = 'Группы устройств';
+    groupHeading.classList.add('at-management-heading');
+    const count = element('span','at-account-count');
+    count.setAttribute('aria-live','polite');
+    const groupTitle = element('div','at-account-group-title');
+    groupTitle.append(groupHeading,count);
+    const createButton = createGroup.querySelector('button');
+    if (createButton) {
+      for (const n of [...createGroup.childNodes]) if (n.nodeType === Node.TEXT_NODE) n.remove();
+      const icon = createButton.querySelector('i');
+      createButton.replaceChildren(...(icon ? [icon] : []),document.createTextNode(' Создать группу'));
+    }
+    groupHead.append(groupTitle,createGroup);
+    // Remove only the obsolete spacing between native sections.
+    const oldBreaks = [...info.children].filter(el => el.tagName === 'BR');
+    info.insertBefore(groupSection,groups);
+    groupSection.append(groupHead,groups,noGroups);
+    oldBreaks.forEach(br => br.remove());
+    function refreshGroups() {
+      const cards = [...groups.querySelectorAll(':scope > .row > div > .card')];
+      count.textContent = 'Групп: ' + cards.length;
+      for (const card of cards) {
+        card.parentElement.classList.add('at-account-group-cell');
+        card.classList.add('at-account-group-card');
+      }
+    }
+    new MutationObserver(refreshGroups).observe(groups,{childList:true});
+    refreshGroups();
+
+    // Native token table remains authoritative; avoid duplicate ID shared with the group-create control.
+    function refreshTokens() {
+      const duplicate = tokens.querySelector('[id="p2createMeshLink1"]');
+      if (duplicate) duplicate.removeAttribute('id');
+      for (const wrap of tokens.querySelectorAll(':scope > div')) wrap.classList.add('at-account-token-list');
+      const heading = tokens.querySelector(':scope > p > strong');
+      if (heading) heading.textContent = 'Активные токены входа';
+      const newToken = tokens.querySelector('button[onclick*="account_createLoginToken"]');
+      if (newToken) {
+        const icon = newToken.querySelector('i,svg');
+        newToken.replaceChildren(...(icon ? [icon] : []),document.createTextNode(' Создать токен'));
+      }
+      for (const link of tokens.querySelectorAll('a[onclick*="p2removeLoginToken"]')) {
+        if (!link.querySelector('.at-account-token-label')) {
+          link.setAttribute('aria-label','Отозвать токен входа');
+          link.append(element('span','at-account-token-label','Отозвать'));
+        }
+      }
+    }
+    new MutationObserver(refreshTokens).observe(tokens,{childList:true});
+    refreshTokens();
+    panel.classList.add('at-account-ready');
+  }
+
   function init() {
-    setupStorage(); setupServer(); setupUsers(); setupEvents();
-    const panels = [q('p3'),q('p4'),q('p5'),q('p6')].filter(Boolean);
-    const sync = () => document.body.classList.toggle('at-management-view',panels.some(el => (el.classList.contains('at-storage-ready') || el.classList.contains('at-server-ready') || el.classList.contains('at-users-ready') || el.classList.contains('at-events-ready')) && el.style.display !== 'none'));
+    setupStorage(); setupServer(); setupUsers(); setupEvents(); setupAccount();
+    const panels = [q('p2'),q('p3'),q('p4'),q('p5'),q('p6')].filter(Boolean);
+    const sync = () => document.body.classList.toggle('at-management-view',panels.some(el => (el.classList.contains('at-storage-ready') || el.classList.contains('at-server-ready') || el.classList.contains('at-users-ready') || el.classList.contains('at-events-ready') || el.classList.contains('at-account-ready')) && el.style.display !== 'none'));
     panels.forEach(el => new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['style']}));
     sync();
   }
