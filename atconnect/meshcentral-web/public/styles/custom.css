@@ -85,6 +85,55 @@ html body #xdevices .DevSt {
   border-color: var(--at-line);
   border-radius: 8px;
 }
+body.at-ui #xdevices .DevSt.at-device-group-header,
+body.at-ui #xdevices td.DevSt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px !important;
+}
+body.at-ui #xdevices .at-device-group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-weight: 650;
+}
+body.at-ui #xdevices .at-device-group-title > span[id="MxMESH"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.at-ui #xdevices .at-device-group-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  color: var(--at-muted);
+}
+body.at-ui #xdevices .at-mesh-actions { flex: 0 0 auto; }
+body.at-ui #xdevices .at-mesh-actions .dropdown-menu {
+  z-index: 120;
+  min-width: 210px;
+  padding: 6px;
+  border: 1px solid var(--at-line);
+  border-radius: 10px;
+  background: var(--at-header);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .32);
+}
+body.at-ui #xdevices .at-mesh-actions .dropdown-item {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  border-radius: 6px;
+  color: var(--at-text);
+}
+body.at-ui #xdevices .at-mesh-actions .dropdown-item:hover,
+body.at-ui #xdevices .at-mesh-actions .dropdown-item:focus {
+  background: var(--at-workspace);
+  color: var(--at-text);
+}
 html body #xdevices .g1, html body #xdevices .g2,
 html body #xdevices .g1s, html body #xdevices .g2s { background-image: none !important; }
 
@@ -2336,6 +2385,104 @@ body.at-ui :is(#p3.at-events-ready #p3events,#p4.at-users-ready #p3users) {
 #p3.at-events-ready .at-event-entry { display: grid; grid-template-columns: 40px minmax(0,1fr); min-width: 0; }
 #p3.at-events-ready .at-event-entry > td:first-child { width: auto !important; }
 #p3.at-events-ready .at-event-entry > td:nth-child(3) { width: auto !important; }
+
+/* Device group detail page: clear hierarchy, compact actions, and readable tables. */
+body.at-ui #p20main.at-device-group-main {
+  box-sizing: border-box;
+  padding: 18px clamp(14px, 2vw, 30px) 32px;
+  color: var(--at-text);
+}
+body.at-ui #p20title.at-device-group-page-title {
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--at-line);
+}
+body.at-ui #p20title.at-device-group-page-title > div:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body.at-ui #p20main .at-device-group-overview {
+  align-items: stretch;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+body.at-ui #p20main .at-device-group-details {
+  min-width: 0;
+  padding: 8px 18px;
+  border: 1px solid var(--at-line);
+  border-radius: 12px;
+  background: var(--at-header);
+}
+body.at-ui #p20main #p20info3 > .row {
+  align-items: start;
+  margin: 0;
+  padding: 9px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--at-line) 72%, transparent);
+}
+body.at-ui #p20main #p20info3 > .row:last-child { border-bottom: 0; }
+body.at-ui #p20main #p20info3 > .row > div:first-child {
+  color: var(--at-muted);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .02em;
+}
+body.at-ui #p20main #p20info3 > .row > div:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--at-text);
+}
+body.at-ui #p20main .at-device-group-picture {
+  display: grid;
+  width: 136px;
+  min-width: 136px;
+  place-items: center;
+  align-self: start;
+  padding: 12px;
+  border: 1px solid var(--at-line);
+  border-radius: 12px;
+  background: var(--at-header);
+}
+body.at-ui #p20main .at-device-group-picture img,
+body.at-ui #p20main .at-device-group-picture source { width: 108px; height: 108px; object-fit: contain; }
+body.at-ui #p20main #p20info { min-width: 0; }
+body.at-ui #p20main .at-device-group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--at-line);
+  border-radius: 10px;
+  background: var(--at-header);
+}
+body.at-ui #p20main .at-device-group-table {
+  overflow: hidden;
+  margin: 0 0 14px;
+  border: 1px solid var(--at-line);
+  border-radius: 10px;
+  background: var(--at-header);
+}
+body.at-ui #p20main .at-device-group-table > tbody > tr > th {
+  padding: 11px 14px;
+  background: var(--at-sidebar);
+  color: var(--at-text);
+  font-weight: 650;
+}
+body.at-ui #p20main .at-device-group-table > tbody > tr > td { padding: 10px 14px; }
+@media (max-width: 700px) {
+  body.at-ui #xdevices .DevSt.at-device-group-header,
+  body.at-ui #xdevices td.DevSt { flex-wrap: wrap; }
+  body.at-ui #xdevices .at-device-group-title { flex: 1 1 auto; }
+  body.at-ui #xdevices .at-device-group-meta { flex: 0 0 100%; justify-content: flex-end; }
+  body.at-ui #p20main.at-device-group-main { padding: 12px 10px 24px; }
+  body.at-ui #p20main .at-device-group-overview { flex-direction: column; }
+  body.at-ui #p20main .at-device-group-picture { display: none; }
+  body.at-ui #p20main .at-device-group-details { padding: 6px 12px; }
+  body.at-ui #p20main #p20info3 > .row { row-gap: 3px; }
+  body.at-ui #p20main #p20info3 > .row > div { flex: 0 0 100%; width: 100%; }
+}
 
 /* One consistent account control in all modern views, including notifications.
    Keep the native dropdown, account visibility, and full-screen hiding. */

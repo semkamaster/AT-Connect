@@ -97233,6 +97233,14 @@
         "ssh.handlebars->p11->deskarea0->deskarea3x->bigfail->0",
         "xterm.handlebars->p11->deskarea0->deskarea3x->bigfail->0"
       ]
-    }
+    },
+    { "en": "Group settings", "ru": "Настройки группы" },
+    { "en": "Create subgroup", "ru": "Создать подгруппу" },
+    { "en": "Create a subgroup inside \"{0}\".", "ru": "Создать подгруппу в группе «{0}»." },
+    { "en": "New Subgroup", "ru": "Новая подгруппа" },
+    { "en": "Move Device Group", "ru": "Переместить группу устройств" },
+    { "en": "Move group", "ru": "Переместить группу" },
+    { "en": "Parent Group", "ru": "Родительская группа" },
+    { "en": "Top level", "ru": "Верхний уровень" }
   ]
 }
