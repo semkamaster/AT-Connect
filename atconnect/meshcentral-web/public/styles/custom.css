@@ -87,10 +87,13 @@ html body #xdevices .DevSt {
 }
 body.at-ui #xdevices .DevSt.at-device-group-header,
 body.at-ui #xdevices td.DevSt {
+  box-sizing: border-box;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   min-height: 48px;
+  max-width: 100%;
   padding: 8px 12px !important;
 }
 body.at-ui #xdevices .at-device-group-title {
@@ -107,15 +110,22 @@ body.at-ui #xdevices .at-device-group-title > span[id="MxMESH"] {
 }
 body.at-ui #xdevices .at-device-group-meta {
   display: inline-flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
   margin-left: auto;
   color: var(--at-muted);
 }
-body.at-ui #xdevices .at-mesh-actions { flex: 0 0 auto; }
+body.at-ui #xdevices .at-mesh-actions { position: relative; flex: 0 1 auto; min-width: 0; max-width: 100%; }
+body.at-ui #xdevices .at-mesh-action-button { max-width: 100%; white-space: nowrap; }
 body.at-ui #xdevices .at-mesh-actions .dropdown-menu {
   z-index: 120;
   min-width: 210px;
+  max-width: calc(100vw - 24px);
   padding: 6px;
   border: 1px solid var(--at-line);
   border-radius: 10px;
@@ -950,15 +960,15 @@ body.at-ui #at-move-group-status { color: var(--at-muted); font-size: 13px; }
     padding: 10px 16px !important;
     width: 100% !important;
     min-height: 48px;
-    background: var(--at-header) !important;
-    border: 1px solid var(--at-line);
+    background: color-mix(in srgb, var(--at-group-bar-color, var(--at-header)) 24%, var(--at-header)) !important;
+    border: 1px solid color-mix(in srgb, var(--at-group-bar-color, var(--at-line)) 42%, var(--at-line));
     border-radius: 10px 10px 0 0;
   }
   .at-grouped-devices .at-group-heading > .at-device-group-title {
-    order: 0; flex: 1 1 auto; min-width: 0; margin: 0;
+    order: 0; flex: 1 1 160px; min-width: 0; margin: 0;
   }
   .at-grouped-devices .at-group-heading > .at-device-group-meta {
-    order: 1; flex: 0 0 auto; min-width: 0; margin-left: auto; justify-content: flex-end;
+    order: 1; flex: 0 1 auto; min-width: 0; max-width: 100%; margin-left: auto; justify-content: flex-end;
   }
   .at-grouped-devices .at-device-group-title > i { color: #E67979; cursor: pointer; }
   .at-grouped-devices .at-group-heading #MxMESH { font-size: 14px; font-weight: 650; color: var(--at-text); }
@@ -1003,8 +1013,8 @@ body.at-ui #at-move-group-status { color: var(--at-muted); font-size: 13px; }
     gap: 10px;
     padding: 10px 16px !important;
     min-height: 48px;
-    background: var(--at-header) !important;
-    border: 1px solid var(--at-line);
+    background: color-mix(in srgb, var(--at-group-bar-color, var(--at-header)) 24%, var(--at-header)) !important;
+    border: 1px solid color-mix(in srgb, var(--at-group-bar-color, var(--at-line)) 42%, var(--at-line));
     border-radius: 10px;
   }
   .at-grouped-devices [name="xxdevice1"] {
@@ -1485,7 +1495,7 @@ body.at-ui #xdevices .at-mesh-action-button:focus-visible {
     order: 0; flex: 1 1 120px; min-width: 0; margin: 0;
   }
   #xdevices .at-group-heading > .at-device-group-meta {
-    order: 1; flex: 0 1 auto; min-width: 0; margin-left: auto; justify-content: flex-end;
+    order: 1; flex: 0 1 100%; min-width: 0; max-width: 100%; margin-left: 0; justify-content: flex-end;
     flex-wrap: wrap;
   }
   #xdevices .at-group-cards { padding: 8px; gap: 8px; margin-bottom: 10px; }
@@ -2488,7 +2498,7 @@ body.at-ui #p20main .at-device-group-table > tbody > tr > td { padding: 10px 14p
   body.at-ui #xdevices .DevSt.at-device-group-header,
   body.at-ui #xdevices td.DevSt { flex-wrap: wrap; }
   body.at-ui #xdevices .at-device-group-title { flex: 1 1 auto; }
-  body.at-ui #xdevices .at-device-group-meta { flex: 0 0 100%; justify-content: flex-end; }
+  body.at-ui #xdevices .at-device-group-meta { flex: 0 1 100%; justify-content: flex-end; }
   body.at-ui #p20main.at-device-group-main { padding: 12px 10px 24px; }
   body.at-ui #p20main .at-device-group-overview { flex-direction: column; }
   body.at-ui #p20main .at-device-group-picture { display: none; }

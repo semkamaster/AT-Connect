@@ -4613,6 +4613,7 @@
                                     for (var i in nodes) { if (nodes[i].meshid == message.event.meshid) { nodes[i].meshnamel = message.event.name.toLowerCase(); } }
                                 }
                                 if (message.event.desc != null) { meshes[message.event.meshid].desc = message.event.desc; }
+                                if (Object.prototype.hasOwnProperty.call(message.event, 'barcolor')) { meshes[message.event.meshid].barcolor = message.event.barcolor; }
                                 if (message.event.flags != null) { meshes[message.event.meshid].flags = message.event.flags; }
                                 if (message.event.consent != null) { meshes[message.event.meshid].consent = message.event.consent; }
                                 if (message.event.links) { meshes[message.event.meshid].links = message.event.links; }
@@ -18408,6 +18409,12 @@
             x += '<label for=dp20meshdesc>' + "Description" + '</label>';
             x += '</div>';
 
+            x += '<div class="mb-2">';
+            x += '<label class="form-label" for=dp20meshbarcolor>' + "Цвет полосы группы" + '</label>';
+            x += '<div class="d-flex align-items-center gap-2"><input type=color class="form-control form-control-color" id=dp20meshbarcolor value="' + ((typeof currentMesh.barcolor === 'string' && /^#[0-9a-f]{6}$/i.test(currentMesh.barcolor)) ? currentMesh.barcolor : '#2c3037') + '" title="' + "Выбрать цвет полосы группы" + '" />';
+            x += '<button type=button class="btn btn-outline-secondary btn-sm" onclick="Q(\'dp20meshbarcolor\').value=\'#2c3037\'">' + "Default" + '</button></div>';
+            x += '</div>';
+
             if ((focus == 3) && (meshes != null)) {
                 var currentParent = currentMesh.parent || '', parentOptions = ['<option value="">' + "Top level" + '</option>'], parentMeshes = [];
                 for (var meshid in meshes) {
@@ -18439,7 +18446,8 @@
         }
 
         function p20editmeshEx() {
-            var command = { action: 'editmesh', meshid: currentMesh._id, meshname: Q('dp20meshname').value, desc: Q('dp20meshdesc').value };
+            var barcolor = Q('dp20meshbarcolor').value.toLowerCase();
+            var command = { action: 'editmesh', meshid: currentMesh._id, meshname: Q('dp20meshname').value, desc: Q('dp20meshdesc').value, barcolor: (barcolor == '#2c3037') ? null : barcolor };
             if (Q('dp20meshparent')) { command.parent = Q('dp20meshparent').value || null; }
             meshserver.send(command);
         }
