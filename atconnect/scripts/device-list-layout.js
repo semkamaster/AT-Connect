@@ -116,7 +116,10 @@
       if (!node) return;
       card.classList.toggle('at-device-offline', !node.conn);
       const icon = card.querySelector('table table td > div');
-      if (icon) icon.classList.add('at-device-card-icon');
+      if (icon) {
+        icon.classList.add('at-device-card-icon');
+        icon.dataset.atDeviceIcon = String(node.icon || 1);
+      }
       if (card.querySelector('.at-card-actions')) return;
       const rights = typeof window.GetNodeRights === 'function' ? window.GetNodeRights(node) : 0;
       if (!(rights & 8) && !(rights & 256)) return;

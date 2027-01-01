@@ -309,41 +309,7 @@
 
                                 <div id="userDropdownMenuDivider" class="userDropdownMobileOnly mobile-menu-item"></div>
 
-                                <div class="userDropdownMenuItem userDropdownUISettings" onclick="toggleUISubmenu(); event.stopPropagation();">
-                                    <i class="fa fa-sliders userDropdownMenuIcon"></i>
-                                    <span>UI Settings</span>
-                                    <i class="fa fa-chevron-right userDropdownMenuIcon submenu-arrow"></i>
-                                </div>
-
-                                <div id="uiSubmenu" class="userDropdownSubmenu">
-                                    <div id="toggleModernUIMenuItem" class="userDropdownMenuItem" data-action="toggle-modern-ui" onclick="handleUserMenuItem('toggle-modern-ui')">
-                                        <i class="fa fa-toggle-on userDropdownMenuIcon"></i>
-                                        <span>Toggle Modern UI</span>
-                                    </div>
-                                    <div class="userDropdownMenuItem" data-action="left-bar" onclick="handleUserMenuItem('left-bar')">
-                                        <i class="fa fa-window-maximize fa-rotate-270 userDropdownMenuIcon"></i>
-                                        <span>Left Bar Interface</span>
-                                    </div>
-                                    <div class="userDropdownMenuItem" data-action="top-bar" onclick="handleUserMenuItem('top-bar')">
-                                        <i class="fa fa-window-maximize userDropdownMenuIcon"></i>
-                                        <span>Top Bar Interface</span>
-                                    </div>
-                                    <div class="userDropdownMenuItem" data-action="fixed-width" onclick="handleUserMenuItem('fixed-width')">
-                                        <i class="fa fa-columns userDropdownMenuIcon"></i>
-                                        <span>Fixed Width Interface</span>
-                                    </div>
-                                    <div id="toggleFooterMenuItem" class="userDropdownMenuItem" data-action="toggle-footer" onclick="handleUserMenuItem('toggle-footer')">
-                                        <i class="fa fa-window-minimize userDropdownMenuIcon"></i>
-                                        <span>Toggle Footer Bar</span>
-                                    </div>
-                                    <div class="userDropdownMenuItem" data-action="browser-fullscreen" onclick="toggleBrowserFullscreen(); QV('userDropdownMenu', false); QV('uiSubmenu', false); resetChevronArrow();">
-                                        <i class="fa fa-expand userDropdownMenuIcon"></i>
-                                        <span>Browser Full Screen</span>
-                                    </div>
-                                    <div id="userDropdownMenuDivider" class="userDropdownMobileOnly"></div>
-                                </div>
-
-                                <div id="toggleNightMenuItem" class="userDropdownMenuItem" data-action="toggle-night" onclick="toggleNightMode(); QV('userDropdownMenu', false); QV('uiSubmenu', false); resetChevronArrow();">
+                                <div id="toggleNightMenuItem" class="userDropdownMenuItem" data-action="toggle-night" onclick="toggleNightMode(); QV('userDropdownMenu', false);">
                                     <i id="nightModeIcon" class="fa userDropdownMenuIcon night-mode-icon"></i>
                                     <span id="nightModeText">Toggle night mode</span>
                                 </div>
@@ -2079,25 +2045,22 @@
                 </table>
                 <div id=p52recordings style="overflow-y:auto"></div>
             </div>
-            <div id=p60 style="display:none">
+            <div id=p60 class="at-reports-page" style="display:none">
                 <div id="p60title" class="d-flex align-items-center">
                     <div class="fs-4 fw-bold">My Reports</div>
                 </div>
-                <table class="pTable">
-                    <tr>
-                        {{!-- <td class="h1"></td> --}}
-                        <td class="style14">
-                            <div style="float:right;line-height:22px">
-                                <a id="p60downloadReportDiv" style="display:none" href=# onclick=p60downloadReport()><i class="fa-solid fa-download" title="Download Report"></i></a>&nbsp;
-                            </div>
-                            <div>
-                                <button class="btn btn-primary btn-sm me-2 m-1" onclick=generateReportDialog()><i class="fa-regular fa-file-alt"></i> Generate Report...</button>
-                            </div>
-                        </td>
-                        {{!-- <td class="h2"></td> --}}
-                    </tr>
-                </table>
-                <div id=p60report style="overflow-y:auto"></div>
+                <div class="at-reports-toolbar">
+                    <button class="btn btn-primary" onclick="generateReportDialog()"><i class="fa-regular fa-file-lines"></i> Создать отчёт</button>
+                    <button id="p60pinReport" class="btn btn-outline-secondary" style="display:none" onclick="p60pinReportToHome()"><i class="fa-solid fa-house"></i> На главную</button>
+                    <a id="p60downloadReportDiv" class="at-report-download" style="display:none" href=# onclick="p60downloadReport()"><i class="fa-solid fa-download"></i> CSV</a>
+                </div>
+                <section class="at-report-presets" aria-label="Преднастроенные отчёты">
+                    <button type="button" class="at-report-preset" onclick="runReportPreset('sessions')"><span class="at-report-preset-icon"><i class="fa-solid fa-display"></i></span><span><strong>Сеансы удалённого доступа</strong><small>Последние 7 дней, по устройствам</small></span><i class="fa-solid fa-arrow-right"></i></button>
+                    <button type="button" class="at-report-preset" onclick="runReportPreset('traffic')"><span class="at-report-preset-icon"><i class="fa-solid fa-arrow-right-arrow-left"></i></span><span><strong>Использование трафика</strong><small>Объём передачи за 30 дней</small></span><i class="fa-solid fa-arrow-right"></i></button>
+                    <button type="button" class="at-report-preset" onclick="runReportPreset('logins')"><span class="at-report-preset-icon"><i class="fa-solid fa-shield-halved"></i></span><span><strong>История входов</strong><small>Успешные входы и ошибки за 7 дней</small></span><i class="fa-solid fa-arrow-right"></i></button>
+                    <button id="p60databasePreset" type="button" class="at-report-preset" style="display:none" onclick="runReportPreset('database')"><span class="at-report-preset-icon"><i class="fa-solid fa-database"></i></span><span><strong>Записи базы данных</strong><small>Количество записей по типам</small></span><i class="fa-solid fa-arrow-right"></i></button>
+                </section>
+                <div id="p60report" class="at-report-results"></div>
             </div>
             <br id="column_l_bottomgap" />
         </div>
@@ -3047,11 +3010,6 @@
                     updateMobileTopBarVisibility();
                 } else {
                     userDropdownMenu.style.display = 'none';
-                    var uiSubmenu = Q('uiSubmenu');
-                    if (uiSubmenu) {
-                        uiSubmenu.style.display = 'none';
-                    }
-                    resetChevronArrow();
                 }
             }
         }
@@ -3081,53 +3039,6 @@
                 var userDropdownMenu = Q('userDropdownMenu');
                 if (userDropdownMenu) {
                     userDropdownMenu.style.display = 'none';
-                }
-            }
-        }
-
-        function toggleUISubmenu(event) {
-            if (event) {
-                event.stopPropagation();
-                event.preventDefault();
-            }
-            var uiSubmenu = Q('uiSubmenu');
-            if (uiSubmenu) {
-                var isVisible = (uiSubmenu.style.display == 'block');
-
-                if (isVisible) {
-                    uiSubmenu.style.display = 'none';
-                    uiSubmenu.classList.remove('show');
-                    var chevronIcon = document.querySelector('.userDropdownUISettings .fa-chevron-right');
-                    if (chevronIcon) {
-                        chevronIcon.classList.remove('rotated');
-                    }
-                    document.removeEventListener('click', closeUISubmenu);
-                } else {
-                    uiSubmenu.style.display = 'block';
-                    uiSubmenu.classList.add('show');
-                    var chevronIcon = document.querySelector('.userDropdownUISettings .fa-chevron-right');
-                    if (chevronIcon) {
-                        chevronIcon.classList.add('rotated');
-                    }
-                    setTimeout(function() {
-                        document.addEventListener('click', closeUISubmenu);
-                    }, 10);
-                }
-            }
-        }
-
-        function closeUISubmenu(event) {
-            var uiSubmenu = Q('uiSubmenu');
-            var userDropdown = Q('userDropdown');
-            if (uiSubmenu && userDropdown) {
-                if (!uiSubmenu.contains(event.target) && !userDropdown.contains(event.target)) {
-                    uiSubmenu.style.display = 'none';
-                    uiSubmenu.classList.remove('show');
-                    var chevronIcon = document.querySelector('.userDropdownUISettings .fa-chevron-right');
-                    if (chevronIcon) {
-                        chevronIcon.classList.remove('rotated');
-                    }
-                    document.removeEventListener('click', closeUISubmenu);
                 }
             }
         }
@@ -5237,7 +5148,8 @@
                     break;
                 }
                 case 'report': {
-                    renderReport(message.data);
+                    if (message.requestId == 'at-home-report') { window.atDashboardReportResult?.(message.data); }
+                    else { renderReport(message.data); }
                     break;
                 }
                 default:
@@ -9601,7 +9513,7 @@
                 QH('MainComputerState', powerstate);
 
                 // Set the node icon
-                Q('MainComputerImage').setAttribute('src', 'images/icons256-' + node.icon + '-1.png');
+                Q('MainComputerImage').setAttribute('src', p10deviceIconSource(node.icon));
                 Q('MainComputerImage').className = ((((!node.conn) || (node.conn == 0)) && (node.mtype != 3)) ? 'gray' : '');
 
                 // If we are looking at a local non-windows device, enable terminal capability.
@@ -10937,22 +10849,31 @@
             Q('meshcmddownloadid').onclick = function () { downloadFile('meshagents?meshcmd=' + os + (urlargs.key ? ('&key=' + urlargs.key) : '')); }
         }
 
+        function p10deviceIconSource(icon) {
+            var customIcons = { 100: 'workstation', 101: 'cash-register', 102: 'self-checkout', 103: 'surveillance', 104: 'server', 105: 'generic' };
+            return customIcons[icon] ? ('images/device-icons/' + customIcons[icon] + '.svg') : ('images/icons256-' + icon + '-1.png');
+        }
+
         function p10showiconselector() {
             if (xxdialogMode) return;
             if ((GetNodeRights(currentNode) & 4) == 0) return;
 
-            var x = '<div style=text-align:center><br />';
-            x += '<div tabindex=0 style="display:inline-block;margin:0 10px 0 10px" class=i1 onclick=p10setIcon(1) onkeypress="if (event.key==\'Enter\') p10setIcon(1)"></div>';
-            x += '<div tabindex=0 style="display:inline-block;margin:0 10px 0 10px" class=i2 onclick=p10setIcon(2) onkeypress="if (event.key==\'Enter\') p10setIcon(2)"></div>';
-            x += '<div tabindex=0 style="display:inline-block;margin:0 10px 0 10px" class=i3 onclick=p10setIcon(3) onkeypress="if (event.key==\'Enter\') p10setIcon(3)"></div>';
-            x += '<div tabindex=0 style="display:inline-block;margin:0 10px 0 10px" class=i4 onclick=p10setIcon(4) onkeypress="if (event.key==\'Enter\') p10setIcon(4)"></div>';
-            x += '<br />';
-            x += '<div tabindex=0 style="display:inline-block;margin:0 10px 0 10px" class=i5 onclick=p10setIcon(5) onkeypress="if (event.key==\'Enter\') p10setIcon(5)"></div>';
-            x += '<div tabindex=0 style="display:inline-block;margin:0 10px 0 10px" class=i6 onclick=p10setIcon(6) onkeypress="if (event.key==\'Enter\') p10setIcon(6)"></div>';
-            x += '<div tabindex=0 style="display:inline-block;margin:0 10px 0 10px" class=i7 onclick=p10setIcon(7) onkeypress="if (event.key==\'Enter\') p10setIcon(7)"></div>';
-            x += '<div tabindex=0 style="display:inline-block;margin:0 10px 0 10px" class=i8 onclick=p10setIcon(8) onkeypress="if (event.key==\'Enter\') p10setIcon(8)"></div>';
-            x += '<br /><br /></div>';
-            setModalContent('xxAddAgent', "Icon Selection", x);
+            var iconChoices = [
+                { id: 100, name: 'Рабочее место', file: 'workstation' },
+                { id: 101, name: 'Касса', file: 'cash-register' },
+                { id: 102, name: 'Касса самообслуживания', file: 'self-checkout' },
+                { id: 103, name: 'Видеорегистратор', file: 'surveillance' },
+                { id: 104, name: 'Сервер', file: 'server' },
+                { id: 105, name: 'Универсальное устройство', file: 'generic' }
+            ];
+            var x = '<div class="at-device-icon-grid">';
+            for (var i in iconChoices) {
+                var choice = iconChoices[i];
+                x += '<button type=button class="at-device-icon-choice' + ((currentNode.icon == choice.id) ? ' selected' : '') + '" onclick="p10setIcon(' + choice.id + ')" title="' + choice.name + '">';
+                x += '<img src="images/device-icons/' + choice.file + '.svg" alt="" /><span>' + choice.name + '</span></button>';
+            }
+            x += '</div>';
+            setModalContent('xxAddAgent', "Тип устройства", x);
             showModal('xxAddAgentModal', 'idx_dlgOkButton');
             QV('id_dialogclose', true);
         }
@@ -22055,19 +21976,13 @@
         //
 
         var userDropdownOpen = false;
-        var uiSubmenuOpen = false;
 
         function initializeUserDropdown() {
             var dropdownButton = Q('userDropdownButton');
             var dropdownMenu = Q('userDropdownMenu');
-            var uiSettingsButton = document.querySelector('.userDropdownUISettings');
-            var uiSubmenu = Q('uiSubmenu');
 
             if (!dropdownButton || !dropdownMenu) return;
 
-            QS('uiSubmenu').display = 'none';
-            QS('uiSubmenu').opacity = '0';
-            QS('uiSubmenu').transform = 'translateX(12px)';
             dropdownMenu.classList.remove('show');
 
                 dropdownButton.onclick = function(e) {
@@ -22075,76 +21990,19 @@
                     e.stopPropagation();
                     userDropdownOpen = !userDropdownOpen;
                     dropdownMenu.classList.toggle('show');
-                    if (!userDropdownOpen) {
-                        QS('uiSubmenu').display = 'none';
-                        QS('uiSubmenu').opacity = '0';
-                        QS('uiSubmenu').transform = 'translateX(12px)';
-                        uiSubmenuOpen = false;
-                        resetChevronArrow();
-                    }
                 };
 
             document.addEventListener('click', function(e) {
-                var uiSubmenu = Q('uiSubmenu');
-                if (!dropdownMenu.contains(e.target) && !dropdownButton.contains(e.target) && !uiSubmenu.contains(e.target)) {
+                if (!dropdownMenu.contains(e.target) && !dropdownButton.contains(e.target)) {
                     dropdownMenu.classList.remove('show');
-                    QS('uiSubmenu').display = 'none';
-                    QS('uiSubmenu').opacity = '0';
-                    QS('uiSubmenu').transform = 'translateX(12px)';
                     userDropdownOpen = false;
-                    uiSubmenuOpen = false;
-                    resetChevronArrow();
                 }
             });
         }
 
-        function toggleUISubmenu() {
-            uiSubmenuOpen = !uiSubmenuOpen;
-
-            var uiSubmenu = Q('uiSubmenu');
-            var isDesktop = window.innerWidth > 769;
-            var reduceMotion = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-            if (uiSubmenuOpen) {
-                QS('uiSubmenu').display = 'block';
-
-                if (isDesktop && (reduceMotion == false)) {
-                    setTimeout(function() {
-                        QS('uiSubmenu').opacity = '1';
-                        QS('uiSubmenu').transform = 'translateX(0)';
-                    }, 10);
-                } else {
-                    QS('uiSubmenu').opacity = '1';
-                    QS('uiSubmenu').transform = 'translateX(0)';
-                }
-            } else {
-                if (isDesktop && (reduceMotion == false)) {
-                    QS('uiSubmenu').opacity = '0';
-                    QS('uiSubmenu').transform = 'translateX(12px)';
-                    setTimeout(function() {
-                        QS('uiSubmenu').display = 'none';
-                    }, 300);
-                } else {
-                    QS('uiSubmenu').display = 'none';
-                    QS('uiSubmenu').opacity = '0';
-                    QS('uiSubmenu').transform = 'translateX(12px)';
-                }
-            }
-
-            var chevronIcon = document.querySelector('.userDropdownUISettings .fa-chevron-right');
-            if (chevronIcon) {
-                chevronIcon.style.transform = uiSubmenuOpen ? 'rotate(90deg)' : '';
-            }
-        }
-
         function handleUserMenuItem(action) {
             Q('userDropdownMenu').classList.remove('show');
-            QS('uiSubmenu').display = 'none';
-            QS('uiSubmenu').opacity = '0';
-            QS('uiSubmenu').transform = 'translateX(12px)';
             userDropdownOpen = false;
-            uiSubmenuOpen = false;
-            resetChevronArrow();
 
             switch(action) {
                 case 'devices': goForward('devices'); break;
@@ -22152,11 +22010,6 @@
                 case 'users': goForward('users'); break;
                 case 'files': goForward('files'); break;
                 case 'server': goForward('server'); break;
-                case 'toggle-modern-ui': toggleBootstrapUIMode(); break;
-                case 'left-bar': userInterfaceSelectMenu(1); break;
-                case 'top-bar': userInterfaceSelectMenu(2); break;
-                case 'fixed-width': userInterfaceSelectMenu(3); break;
-                case 'toggle-footer': toggleFooterBarMode(); break;
                 case 'toggle-night': toggleNightMode(); break;
                 case 'notes': showNotes(false); break;
                 case 'account': go(2); break;
@@ -22166,11 +22019,6 @@
                     }
                     break;
             }
-        }
-
-        function resetChevronArrow() {
-            var arrow = document.querySelector('.userDropdownUISettings .fa-chevron-right');
-            if (arrow) arrow.style.transform = '';
         }
 
         function updateUserDropdownVisibility() {
@@ -22541,6 +22389,39 @@
         //
 
         var reportCSV = null;
+        var lastReportSettings = null;
+
+        function sendReportRequest(settings, requestId) {
+            var end = settings.end || Math.floor(Date.now() / 1000);
+            var start = settings.start || (end - ((settings.days || 7) * 86400));
+            var tz = null;
+            try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (ex) { }
+            lastReportSettings = Object.assign({}, settings, { start: settings.start || null, end: settings.end || null });
+            QV('p60pinReport', true);
+            meshserver.send({ action: 'report', requestId: requestId, type: settings.type, groupBy: settings.groupBy || 1, start: start, end: end, tz: tz, tf: new Date().getTimezoneOffset(), l: getLang(), devGroup: settings.devGroup || null, showTraffic: !!settings.showTraffic });
+        }
+
+        function runReportPreset(id) {
+            var preset = {
+                sessions: { type: 1, groupBy: 2, days: 7, devGroup: null, showTraffic: false },
+                traffic: { type: 2, groupBy: 1, days: 30, devGroup: null, showTraffic: false },
+                logins: { type: 3, groupBy: 3, days: 7, devGroup: null, showTraffic: false },
+                database: { type: 4, groupBy: 1, days: 1, devGroup: null, showTraffic: false }
+            }[id];
+            if (!preset || (id == 'database' && userinfo.siteadmin != 0xFFFFFFFF)) return;
+            preset.id = id;
+            sendReportRequest(preset);
+        }
+
+        function p60pinReportToHome() {
+            if (!lastReportSettings) return;
+            var report = Object.assign({}, lastReportSettings);
+            putstore('atHomeReportPreset', JSON.stringify(report));
+            var mask = parseInt(getstore('atHomeWidgets', '11')) || 11;
+            putstore('atHomeWidgets', String(mask | 16));
+            if (window.atEnableHomeReport) window.atEnableHomeReport();
+            Q('p60pinReport').innerHTML = '<i class="fa-solid fa-check"></i> Добавлено на главную';
+        }
 
         function generateReportDialog() {
             if (xxdialogMode) return;
@@ -22627,25 +22508,24 @@
                 start = new Date();
                 start = Math.floor(start.setDate(start.getDate() - Q('d2timeRange').value) / 1000);
             }
-            var tz = null;
-            try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (ex) { }
             var devGroup = decodeURIComponent(Q('d2groupId').value);
             if (devGroup == 0) { devGroup = null; }
             putstore('_ReportSettings', JSON.stringify({ type: parseInt(Q('d2reportType').value), groupBy: parseInt(Q('d2groupBy').value), groupBy2: parseInt(Q('d2groupBy2').value), timeRange: parseInt(Q('d2timeRange').value), devGroup: devGroup, showTraffic: Q('d2showTraffic').checked }));
             var groupBy = parseInt(Q('d2groupBy').value);
             if (Q('d2reportType').value == 3) { groupBy = parseInt(Q('d2groupBy2').value); }
-            meshserver.send({ action: 'report', type: parseInt(Q('d2reportType').value), groupBy: groupBy, start: start, end: end, tz: tz, tf: new Date().getTimezoneOffset(), l: getLang(), devGroup: devGroup, showTraffic: Q('d2showTraffic').checked });
+            sendReportRequest({ id: 'custom', type: parseInt(Q('d2reportType').value), groupBy: groupBy, start: start, end: end, devGroup: devGroup, showTraffic: Q('d2showTraffic').checked });
         }
 
         function renderReport(r) {
             var colTranslation = { time: "Time", device: "Device", session: "Session", user: "User", devgroup: "Device Group", guest: "Guest", length: "Length", bytesin: "Bytes In", bytesout: "Bytes Out", os: "Operating System", ip: "IP Address", browser: "Browser", msg: "Message", twofactor: "2nd Factor" }
-            var x = '<table class="table table-hover">', firstItem;
+            var x = '<div class="at-report-table-wrap"><table class="table table-hover">', firstItem;
             var sumByCol = null; // Indicate by what colum we sum by
             var sumByValues = []; // Indicate by what values we sum by
 
             if (Object.keys(r.groups).length == 0) {
                 reportCSV = null;
                 QV('p60downloadReportDiv', false);
+                QV('p60pinReport', false);
                 x += '<tr><td style=text-align:center;padding-top:32px>' + "Report returned no entires." + '</tr></td>';
             } else {
                 reportCSV = '"' + "Group" + '"';
@@ -22731,8 +22611,9 @@
                     }
                 }
                 QV('p60downloadReportDiv', true);
+                QV('p60pinReport', !!lastReportSettings);
             }
-            x += '</table>';
+            x += '</table></div>';
             QH('p60report', x);
         }
 
@@ -23718,6 +23599,7 @@
             }
 
             // If we are going to the same place, do nothing.
+            if (x == 60) { QV('p60databasePreset', userinfo.siteadmin == 0xFFFFFFFF); }
             if (xxcurrentView == x) return;
 
             // Set the goback stack, if going to top-level view, clear the stack.
