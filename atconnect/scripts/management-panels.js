@@ -194,10 +194,209 @@
     panel.classList.add('at-server-ready');
     groupStats();
   }
+  function setupUsers() {
+    const panel = q('p4'), list = q('p3users'), toolbar = q('p4toolbarActions');
+    const selectAll = q('UsersSelectAllButton'), groupAction = q('UsersGroupActionButton'), create = q('UserNewAccountButton'), search = q('UserSearchInput');
+    if (!panel || !list || !toolbar || !selectAll || !groupAction || !create || !search || panel.classList.contains('at-users-ready')) return;
+    const nativeMore = toolbar.querySelector('.mobileActionDropdown');
+    const nativeMenu = nativeMore?.querySelector('.dropdown-menu');
+    if (!nativeMenu || nativeMenu.children.length !== 4) return;
+    title('p4title','Мои пользователи','Учётные записи, активные сеансы и права доступа.');
+    const tools = element('div','at-users-tools');
+    const inputWrap = element('div','at-users-search');
+    const searchLabel = element('label','','Поиск по имени или email');
+    searchLabel.htmlFor = search.id;
+    search.placeholder = 'Имя или email';
+    // Native search listens on keyup and change. Blur after typing must not
+    // rebuild the list underneath the user's first tap on a search result.
+    let lastSearchValue = search.value;
+    const nativeSearch = search.onkeyup || search.onchange;
+    if (nativeSearch) {
+      const applySearch = function (event) {
+        if (search.value === lastSearchValue) return;
+        lastSearchValue = search.value;
+        return nativeSearch.call(search,event);
+      };
+      search.onkeyup = applySearch;
+      search.onchange = applySearch;
+      search.addEventListener('input',applySearch);
+    }
+    inputWrap.append(searchLabel,search);
+    const actionRow = element('div','at-users-action-row');
+    const more = element('details','at-users-more');
+    more.append(element('summary','','Ещё действия'));
+    const moreItems = element('div','at-users-more-items');
+    const moreLabels = ['Рассылка','Экспорт пользователей','Создать несколько аккаунтов','Настройки списка'];
+    [...nativeMenu.children].forEach((button,i) => {
+      button.textContent = moreLabels[i];
+      moreItems.append(button);
+    });
+    more.append(moreItems);
+    moreItems.addEventListener('click',e => { if (e.target.closest('button') && !e.target.closest('button').disabled) more.open = false; });
+    create.value = '＋ Новый пользователь';
+    groupAction.value = 'Групповое действие';
+    actionRow.append(create,selectAll,groupAction,more);
+    const counts = element('div','at-users-counts');
+    const total = element('span','at-users-count');
+    const online = element('span','at-users-count at-users-count-online');
+    const selected = element('span','at-users-count');
+    selected.setAttribute('aria-live','polite');
+    counts.append(total,online,selected);
+    tools.append(inputWrap,actionRow,counts);
+    toolbar.append(tools);
+    function refreshSelection() {
+      const boxes = [...list.querySelectorAll('input.UserCheckbox')];
+      let count=0, active=0;
+      for (const box of boxes) {
+        if (box.checked) count++;
+        const row = box.closest('tr');
+        if (row?.classList.contains('at-user-online')) active++;
+        row?.classList.toggle('at-user-selected',box.checked);
+      }
+      total.textContent = 'Показано: ' + boxes.length;
+      online.textContent = 'В сети: ' + active;
+      selected.textContent = 'Выбрано: ' + count;
+      const label = count ? 'Снять выбор' : 'Выбрать всё';
+      if (selectAll.value !== label) selectAll.value = label;
+    }
+    function refreshRows() {
+      lastSearchValue = search.value;
+      const table = list.querySelector(':scope > table');
+      if (!table) { refreshSelection(); return; }
+      table.classList.add('at-users-table');
+      for (const row of table.querySelectorAll('tr')) {
+        const header = row.querySelector('.userTableHeader');
+        if (header) {
+          row.classList.add('at-user-group');
+          continue;
+        }
+        const box = row.querySelector('input.UserCheckbox');
+        if (!box || row.cells.length !== 4) continue;
+        row.classList.add('at-user-row');
+        // The native session map determines online state; do not infer it from access time.
+        let id;
+        try { id = decodeURIComponent(box.value); } catch (_) { id = null; }
+        const isOnline = id != null && window.wssessions != null && Object.prototype.hasOwnProperty.call(window.wssessions,id) && window.wssessions[id] != null;
+        row.classList.toggle('at-user-online',isOnline);
+        row.classList.toggle('at-user-self',box.disabled);
+        const [identity,groups,access,role] = row.cells;
+        identity.classList.add('at-user-identity');
+        groups.classList.add('at-user-groups');
+        access.classList.add('at-user-access');
+        role.classList.add('at-user-role');
+        box.setAttribute('aria-label','Выбрать учётную запись: ' + (identity.querySelector('span[style*="line-height"]')?.textContent || ''));
+        if (box.disabled && !identity.querySelector('.at-user-self-tag')) {
+          identity.append(element('span','at-user-self-tag','Ваш аккаунт'));
+        }
+        const clickable = identity.firstElementChild?.children[1];
+        if (clickable) {
+          clickable.classList.add('at-user-profile');
+          const avatar = clickable.firstElementChild;
+          const username = clickable.querySelector('span[style*="line-height"]');
+          if (avatar && username && !avatar.querySelector('img')) {
+            avatar.dataset.atUserInitial = Array.from(username.textContent.trim())[0]?.toLocaleUpperCase() || '·';
+          }
+          const inline = username?.parentElement;
+          // Reuse the actual native chat/notify anchors rather than recreating handlers.
+          if (inline && !inline.querySelector('.at-user-quick-actions')) {
+            const actions = [...inline.children].filter(el => el !== username && el.querySelector('a[onclick]'));
+            if (actions.length) {
+              const quick = element('div','at-user-quick-actions');
+              actions.forEach(action => {
+                const link = action.querySelector('a');
+                const handler = link.getAttribute('onclick') || '';
+                const text = handler.includes('userChat(') ? 'Чат' : handler.includes('showUserAlertDialog(') ? 'Уведомить' : null;
+                if (text) { link.setAttribute('aria-label',text); link.append(element('span','at-user-action-label',text)); }
+                quick.append(action);
+              });
+              inline.append(quick);
+            }
+          }
+        }
+      }
+      refreshSelection();
+    }
+    new MutationObserver(refreshRows).observe(list,{childList:true});
+    new MutationObserver(refreshSelection).observe(selectAll,{attributes:true,attributeFilter:['value']});
+    list.addEventListener('change',refreshSelection);
+    selectAll.addEventListener('click',refreshSelection);
+    panel.classList.add('at-users-ready');
+    refreshRows();
+  }
+
+  function setupEvents() {
+    const panel = q('p3'), list = q('p3events'), filter = q('p3filterevents'), limit = q('p3limitdropdown');
+    if (!panel || !list || !filter || !limit || panel.classList.contains('at-events-ready')) return;
+    const toolbar = filter.closest('td'), controls = filter.parentElement, exportLink = controls.querySelector('a[onclick*="p3showDownloadEventsDialog"]');
+    if (!toolbar || !exportLink) return;
+    title('p3title','Мои события','Журнал подключений, действий пользователей и устройств.');
+    toolbar.classList.add('at-events-toolbar');
+    controls.classList.add('at-events-controls');
+    function field(input,label) {
+      const wrapper = element('div','at-events-field');
+      const nativeLabel = controls.querySelector('label[for="' + input.id + '"]');
+      if (nativeLabel) { nativeLabel.textContent = label; wrapper.append(nativeLabel); }
+      wrapper.append(input);
+      return wrapper;
+    }
+    controls.prepend(field(filter,'Тип события'),field(limit,'Количество'));
+    const commands = element('div','at-events-commands');
+    const refresh = element('button','at-events-button','Обновить');
+    refresh.type = 'button';
+    refresh.addEventListener('click',() => { if (typeof window.refreshEvents === 'function') window.refreshEvents(); });
+    exportLink.classList.add('at-events-button');
+    exportLink.replaceChildren(element('span','','↓ Экспорт'));
+    commands.append(refresh,exportLink);
+    controls.append(commands);
+    const count = element('div','at-events-count');
+    const hint = element('span','','Нажмите на событие, чтобы открыть подробности');
+    const amount = element('span','');
+    amount.setAttribute('aria-live','polite');
+    count.append(hint,amount);
+    toolbar.append(count);
+    function refreshRows() {
+      const tables = [...list.querySelectorAll(':scope > .p3eventsTable')];
+      let entries=0;
+      tables.forEach(table => {
+        table.classList.add('at-events-table');
+        for (const row of table.querySelectorAll('tr')) {
+          if (row.querySelector('.DevSt')) { row.classList.add('at-event-day'); continue; }
+          if (!row.cells.length) { row.classList.add('at-event-spacer'); continue; }
+          if (row.cells.length !== 3 || !row.matches('tr[onclick]')) continue;
+          entries++;
+          if (row.classList.contains('at-event-entry')) continue;
+          row.classList.add('at-event-entry');
+          row.tabIndex = 0;
+          // Keep native row and all original linked content. Split only the rendered time prefix.
+          const cell = row.cells[2], first = cell.firstChild;
+          if (first && first.nodeType === Node.TEXT_NODE) {
+            const boundary = first.data.indexOf(' - ');
+            if (boundary > 0 && boundary < 32) {
+              const when = element('span','at-event-time',first.data.slice(0,boundary));
+              first.data = first.data.slice(boundary+3);
+              const message = element('span','at-event-message');
+              while (cell.firstChild) message.append(cell.firstChild);
+              cell.append(when,message);
+            }
+          }
+        }
+      });
+      amount.textContent = 'Показано: ' + entries;
+    }
+    list.addEventListener('keydown',e => {
+      if (e.target.matches('tr.at-event-entry') && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault(); e.target.click();
+      }
+    });
+    new MutationObserver(refreshRows).observe(list,{childList:true});
+    panel.classList.add('at-events-ready');
+    refreshRows();
+  }
+
   function init() {
-    setupStorage(); setupServer();
-    const panels = [q('p5'),q('p6')].filter(Boolean);
-    const sync = () => document.body.classList.toggle('at-management-view',panels.some(el => (el.classList.contains('at-storage-ready') || el.classList.contains('at-server-ready')) && el.style.display !== 'none'));
+    setupStorage(); setupServer(); setupUsers(); setupEvents();
+    const panels = [q('p3'),q('p4'),q('p5'),q('p6')].filter(Boolean);
+    const sync = () => document.body.classList.toggle('at-management-view',panels.some(el => (el.classList.contains('at-storage-ready') || el.classList.contains('at-server-ready') || el.classList.contains('at-users-ready') || el.classList.contains('at-events-ready')) && el.style.display !== 'none'));
     panels.forEach(el => new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['style']}));
     sync();
   }
