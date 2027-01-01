@@ -80,6 +80,7 @@ test('dark theme preserves custom scripts and installs console and logo assets o
     assert.ok(content.includes('at-grouped-devices'));
     assert.ok(content.includes('function brandLabel'));
     assert.ok(content.includes('function countFileEntries'));
+    assert.ok(content.includes('function winterSeason'));
     assert.throws(() => setup(root, false, true, true, true));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
@@ -291,4 +292,19 @@ test('file manager tracks the native agent redirect State through connection and
   redirect.State = 0;
   assert.equal(fileSessionConnected(redirect), false);
   assert.equal(fileSessionConnected(null), false);
+});
+
+
+test('New Year theme follows the season and honors the browser opt-out', () => {
+  const { winterSeason, winterEnabled } = require('../scripts/winter-theme');
+  const date = (year, month, day) => new Date(year, month - 1, day, 12);
+  assert.equal(winterSeason(date(2026, 12, 19)), null);
+  assert.equal(winterSeason(date(2026, 12, 20)), '2027');
+  assert.equal(winterSeason(date(2027, 1, 1)), '2027');
+  assert.equal(winterSeason(date(2027, 1, 14)), '2027');
+  assert.equal(winterSeason(date(2027, 1, 15)), null);
+  assert.equal(winterEnabled(date(2027, 1, 1), null), true);
+  assert.equal(winterEnabled(date(2027, 1, 1), '2027'), false);
+  assert.equal(winterEnabled(date(2027, 1, 15), null), false);
+  assert.equal(winterEnabled(date(2027, 12, 20), '2027'), true);
 });

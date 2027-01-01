@@ -1929,3 +1929,75 @@ body.at-ui.at-files-view:not(.fulldesk) #column_l_bottomgap { display: none !imp
   .at-library-actions > button { flex: 1 1 110px; }
   .at-library-list { max-height: 32vh; max-height: 32dvh; }
 }
+
+/* Seasonal New Year presentation. No overlays over device screens, no animation. */
+body.at-winter-theme:not(.fulldesk) {
+  --at-sidebar: #172C29;
+  --at-header: #263B35;
+  --at-workspace: #1F312D;
+  --at-line: #425A51;
+  --at-text: #F7F5ED;
+  --at-muted: #B5C5BB;
+  --at-console: #182522;
+  --at-winter-gold: #E7C27F;
+}
+body.at-winter-theme.at-ui:not(.fulldesk) .at-rail {
+  background-color: var(--at-sidebar);
+  background-image: radial-gradient(circle at 18px 12px, #F4D28F 1.5px, transparent 2px),
+    radial-gradient(circle at 43px 37px, #D97D76 1.5px, transparent 2px),
+    linear-gradient(165deg, #23453A, #172C29 58%, #102522);
+  background-size: 55px 76px, 55px 76px, auto;
+  box-shadow: inset -1px 0 #E7C27F35;
+}
+body.at-winter-theme.at-ui:not(.fulldesk) .at-rail-mark { position: relative; overflow: visible; }
+body.at-winter-theme.at-ui:not(.fulldesk) .at-rail-mark::after {
+  content: ""; position: absolute; pointer-events: none; top: -5px; right: -4px;
+  width: 23px; height: 19px; transform: rotate(13deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 36'%3E%3Cpath d='M5 25C8 15 12 4 24 4c9 0 12 7 14 14l-7-3-6 10Z' fill='%23B62E38' stroke='%237F2028' stroke-width='1.3'/%3E%3Cpath d='M6 23q12-3 22 1l1 6q-12 3-24-1z' fill='%23FFF6E4' stroke='%23D4D9D2' stroke-width='1.5'/%3E%3Ccircle cx='38' cy='18' r='5' fill='%23FFF6E4' stroke='%23D4D9D2'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px #0006);
+}
+body.at-winter-theme.at-ui:not(.fulldesk) .at-rail-button { color: #F1C98E; }
+body.at-winter-theme.at-ui:not(.fulldesk) .at-rail-button.active,
+body.at-winter-theme.at-ui:not(.fulldesk) .at-rail-button:hover { background-color: #E7C27F22; }
+body.at-winter-theme.at-ui:not(.fulldesk) .at-rail-button.active::before { background: var(--at-winter-gold); }
+body.at-winter-theme:not(.fulldesk) .at-device-top {
+  background-image: linear-gradient(112deg, #29493D 0%, transparent 68%);
+}
+body.at-winter-theme:not(.fulldesk) .at-device-header {
+  border-bottom-color: #A58A59;
+}
+/* An isolated festive dashboard card: no floating elements or layout changes in other sections. */
+.at-winter-banner[hidden], #at-winter-toggle[hidden] { display: none !important; }
+.at-winter-banner {
+  box-sizing: border-box; display: grid; gap: 6px; margin: 14px 0 0;
+  border: 1px solid #778060; border-radius: 12px; padding: 19px min(27%, 180px) 20px 20px;
+  min-width: 0; overflow-wrap: anywhere; color: #FFF8E9;
+  background-color: #254438;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 130'%3E%3Cg fill='none' stroke='%23E7C27F' stroke-width='1.4' opacity='.7'%3E%3Cpath d='M5 19h16m-8-8v16m-5-13l10 10m0-10L8 24M171 27h18m-9-9v18m-6-15l12 12m0-12-12 12'/%3E%3C/g%3E%3Cg fill='%23649074'%3E%3Cpath d='m64 17-21 35h12L34 81h20l-28 32h76L76 81h19L73 52h11z'/%3E%3Cpath d='m146 4-26 42h15l-29 37h23l-35 35h103l-34-35h23l-28-37h14z' fill='%231E6550'/%3E%3C/g%3E%3Cg fill='%23E7C27F'%3E%3Cpath d='m146 0 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z'/%3E%3Ccircle cx='136' cy='57' r='3'/%3E%3Ccircle cx='158' cy='81' r='4'/%3E%3Ccircle cx='61' cy='64' r='3'/%3E%3Ccircle cx='77' cy='91' r='3'/%3E%3C/g%3E%3Cg fill='%23D87070'%3E%3Ccircle cx='151' cy='35' r='3'/%3E%3Ccircle cx='127' cy='92' r='4'/%3E%3Ccircle cx='169' cy='104' r='3'/%3E%3Ccircle cx='51' cy='87' r='3'/%3E%3C/g%3E%3Cpath d='M0 122q41-7 76 0t73-2 61-1v11H0z' fill='%23DFE7D6' opacity='.4'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 85% 0, #476D50 0, transparent 62%),
+    linear-gradient(110deg, #263F36, #1B3A30);
+  background-position: right 12px bottom, center, center;
+  background-size: min(28%, 210px) auto, auto, auto;
+  background-repeat: no-repeat;
+}
+.at-winter-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .13em; color: #E7C27F; }
+.at-winter-banner strong { font-size: clamp(20px, 3vw, 28px); font-weight: 700; line-height: 1.2; }
+.at-winter-message { max-width: 45ch; font-size: 13px; color: #DCE9DE; line-height: 1.4; }
+#at-winter-toggle { width: 100%; min-width: 0; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; gap: 8px; }
+#at-winter-toggle .at-winter-toggle-icon { color: #E7C27F; font-size: 17px; width: 20px; flex: 0 0 20px; }
+#at-winter-toggle .at-winter-toggle-state { margin-left: auto; font-size: 11px; color: var(--at-muted); }
+#at-winter-toggle[aria-pressed="true"] .at-winter-toggle-state { color: #E7C27F; }
+#at-winter-toggle:hover, #at-winter-toggle:focus-visible { background-color: var(--at-workspace); }
+@media (max-width: 800px) {
+  body.at-winter-theme.at-ui:not(.fulldesk) .at-rail {
+    background-image: radial-gradient(circle at 12px 4px, #F4D28F 1.3px, transparent 2px),
+      radial-gradient(circle at 38px 4px, #D97D76 1.3px, transparent 2px),
+      linear-gradient(90deg, #23453A, #172C29 80%);
+    background-size: 64px 52px, 64px 52px, auto;
+    box-shadow: inset 0 -1px #E7C27F55;
+  }
+  body.at-winter-theme.at-ui:not(.fulldesk) .at-rail-mark::after { width: 19px; height: 16px; top: -4px; right: -4px; }
+  .at-winter-banner { padding: 14px 26% 15px 13px; background-position: right 4px bottom, center, center; }
+  .at-winter-banner strong { font-size: 20px; }
+  .at-winter-message { font-size: 12px; }
+}
