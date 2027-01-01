@@ -78,6 +78,111 @@ test('dark theme preserves custom scripts and installs console and logo assets o
     assert.ok(svg.includes('data:image/png;base64,' + png.toString('base64')));
     assert.ok(content.includes('at-device-header'));
     assert.ok(content.includes('at-grouped-devices'));
+    assert.ok(content.includes('function brandLabel'));
+    assert.ok(content.includes('function countFileEntries'));
     assert.throws(() => setup(root, false, true, true, true));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('agent maintenance actions use native messages for the selected online device', () => {
+  const { agentConsoleCapabilities, agentConsoleAction } = require('../scripts/console-ui');
+  const node = { _id: 'node/demo/pos', conn: 1 };
+  const full = agentConsoleCapabilities(15, node, node, -1, 2, '1', false);
+  assert.equal(full.canUpdate, true);
+  assert.equal(full.canRestart, true);
+  assert.equal(full.agentChannel, true);
+  assert.deepEqual(agentConsoleAction('update', full, full), { action: 'updateAgents', nodeids: [node._id] });
+  assert.deepEqual(agentConsoleAction('restart', full, full), { action: 'msg', type: 'console', nodeid: node._id, value: 'service restart' });
+  const consoleOnly = agentConsoleCapabilities(15, node, node, 16, 2, '1', false);
+  assert.equal(consoleOnly.canUpdate, false);
+  assert.equal(agentConsoleAction('update', consoleOnly, full), null);
+  assert.equal(agentConsoleAction('update', full, consoleOnly), null);
+  assert.equal(consoleOnly.canRestart, true);
+  const noRights = agentConsoleCapabilities(15, node, node, 8, 2, '1', false);
+  assert.equal(agentConsoleAction('restart', full, noRights), null);
+  const offline = { ...node, conn: 16 };
+  for (const denied of [
+    agentConsoleCapabilities(15, offline, offline, -1, 2, '2', false),
+    agentConsoleCapabilities(15, node, node, -1, 0, '1', false),
+    agentConsoleCapabilities(115, node, 'server', -1, 2, '1', false),
+    agentConsoleCapabilities(15, node, { _id: 'node/demo/other' }, -1, 2, '1', false)
+  ]) {
+    assert.equal(denied.canRestart, false);
+    assert.equal(denied.canUpdate, false);
+    assert.equal(denied.agentChannel, false);
+    assert.equal(agentConsoleAction('restart', full, denied), null);
+  }
+  const other = { ...node, _id: 'node/demo/other' };
+  const switched = agentConsoleCapabilities(15, other, other, -1, 2, '1', false);
+  assert.equal(agentConsoleAction('restart', full, switched), null);
+  assert.equal(agentConsoleCapabilities(15, node, node, -1, 2, '2', false).agentChannel, false);
+  assert.equal(agentConsoleCapabilities(15, node, node, -1, 2, '1', true).agentChannel, false);
+  assert.equal(agentConsoleAction('unknown', full, full), null);
+});
+
+test('AT-Connect branding changes presentation names but preserves technical identifiers', () => {
+  const { brandLabel } = require('../scripts/branding-ui');
+  const cases = [
+    ['MeshCore v6', 'AT-Connect Core v6'],
+    ['Mesh Agent Console', 'AT-Connect Agent Console'],
+    ['MeshCentral Version', 'AT-Connect Version'],
+    ['Обновление MeshAgent', 'Обновление AT-Connect Agent'],
+    ['MeshCentral Ассистент для Windows', 'Ассистент агента для Windows'],
+    ['MeshCentral Router Links', 'TCP Router Links'],
+    ['Mesh Ретранслятор', 'Ретранслятор агента'],
+    ['Remote Mesh User', 'Remote Device User'],
+    ['Состояние Mesh-агента', 'Состояние агента AT-Connect'],
+    ['MeshCentral.', 'AT-Connect.'],
+    ['MeshAgent.exe', 'MeshAgent.exe'],
+    ['MeshCentralRouter.exe', 'MeshCentralRouter.exe'],
+    ['meshagent', 'meshagent'],
+    ['chmod +x meshagent', 'chmod +x meshagent'],
+    ['/opt/meshcentral/meshcentral.js', '/opt/meshcentral/meshcentral.js'],
+    ['meshcentral-data', 'meshcentral-data'],
+    ['MeshCentralServerUpdate', 'MeshCentralServerUpdate'],
+    ['https://meshcentral.com/meshcentral', 'https://meshcentral.com/meshcentral'],
+    ['MeshCommander JSON', 'MeshCommander JSON'],
+    ['Copyright MeshCentral', 'Copyright MeshCentral'],
+    ['fork of MeshCentral', 'fork of MeshCentral']
+  ];
+  for (const [source, expected] of cases) {
+    assert.equal(brandLabel(source), expected, source);
+    assert.equal(brandLabel(expected), expected, 'idempotent: ' + expected);
+  }
+});
+
+test('release translation overlay preserves lookup keys and technical text', () => {
+  const { brandTranslations } = require('../scripts/branding-ui');
+  const dictionary = { strings: [
+    { en: 'MeshCentral Version', ru: 'Версия MeshCentral', xloc: ['default3'] },
+    { en: 'Mesh Agent', ru: 'Mesh Agent' },
+    { en: 'Connect using MeshAgent remote desktop', ru: 'Подключиться с помощью MeshAgent' },
+    { en: 'APK version of the MeshAgent' },
+    { en: 'chmod +x meshagent', ru: 'chmod +x meshagent' },
+    { en: 'Copyright MeshCentral', ru: 'Copyright MeshCentral' }
+  ] };
+  const expectedKeys = dictionary.strings.map(entry => entry.en);
+  brandTranslations(dictionary);
+  assert.deepEqual(dictionary.strings.map(entry => entry.en), expectedKeys);
+  assert.deepEqual(dictionary.strings[0], { en: 'MeshCentral Version', ru: 'Версия AT-Connect', xloc: ['default3'] });
+  assert.equal(dictionary.strings[1].ru, 'AT-Connect Agent');
+  assert.equal(dictionary.strings[2].ru, 'Подключиться с помощью AT-Connect Agent');
+  assert.equal(dictionary.strings[3].ru, 'APK version of the AT-Connect Agent');
+  assert.equal(dictionary.strings[4].ru, 'chmod +x meshagent');
+  assert.equal(dictionary.strings[5].ru, 'Copyright MeshCentral');
+});
+
+test('file manager summary counts native file checkboxes without changing selection', () => {
+  const { countFileEntries } = require('../scripts/file-manager-ui');
+  const entries = [
+    { kind: '999', checked: false },
+    { kind: 999, checked: true },
+    { kind: '3', checked: true },
+    { kind: 3, checked: false }
+  ];
+  const original = JSON.stringify(entries);
+  assert.deepEqual(countFileEntries(entries), { folders: 2, files: 2, selected: 2, total: 4 });
+  assert.equal(JSON.stringify(entries), original);
+  assert.deepEqual(countFileEntries([]), { folders: 0, files: 0, selected: 0, total: 0 });
+  assert.equal(countFileEntries([{ kind: '999', checked: true }]).selected, 1);
 });
