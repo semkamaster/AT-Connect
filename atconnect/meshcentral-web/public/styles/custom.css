@@ -1664,7 +1664,14 @@ body.at-ui.at-device-list-view #column_l #p1.at-home-open > :not(.at-home) { dis
 #at-console-reference .at-console-quick { margin-bottom: 10px; }
 
 /* AT-Connect file manager: keep native file commands, make their layout usable. */
-#p13.at-files-ready { min-width: 0; height: auto !important; max-height: none !important; overflow: visible !important; }
+/* Native body.is-mobile #p13 uses height:100% and overflow:hidden with
+   !important. Match its mobile scope explicitly so long directories expand
+   rather than being clipped at the bottom of the viewport. */
+#p13.at-files-ready,
+body.is-mobile #p13.at-files-ready {
+  min-width: 0; min-height: 0; height: auto !important; max-height: none !important;
+  overflow: visible !important;
+}
 #p13.at-files-ready #p13toolbar {
   display: block !important;
   width: 100% !important;
@@ -1761,6 +1768,17 @@ body.at-ui.at-device-list-view #column_l #p1.at-home-open > :not(.at-home) { dis
   overflow: auto !important; position: relative; border: 1px solid var(--at-line); border-top: 0;
   border-radius: 0 0 12px 12px; background: var(--at-header);
 }
+/* A landscape phone or tablet can exceed the narrow viewport breakpoint.
+   With the native mobile body class, keep its whole directory in the same
+   scroll column as well. Desktop retains its independently scrolling table. */
+body.is-mobile #p13.at-files-ready #p13filetable {
+  flex: 0 0 auto !important; height: auto !important; max-height: none !important;
+  overflow: visible !important; min-height: 132px !important;
+}
+body.is-mobile.at-ui.at-files-view:not(.fulldesk) #container #column_l {
+  min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+}
 #p13.at-files-ready #p13files { display: block; min-width: 0; }
 #p13.at-files-ready .at-file-row {
   display: grid; grid-template-columns: 30px minmax(0,1fr) minmax(70px,max-content) minmax(100px,max-content);
@@ -1819,7 +1837,16 @@ body.at-ui.at-device-list-view #column_l #p1.at-home-open > :not(.at-home) { dis
   #p13.at-files-ready .at-file-path-tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   #p13.at-files-ready #p13currentpathinput { font-size: 16px; }
   #p13.at-files-ready .at-file-action-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  #p13.at-files-ready #p13filetable { max-height: none !important; overflow: visible !important; min-height: 132px !important; }
+  /* Keep one vertical scroll area on narrow devices: the existing content
+     column. A fixed-height inner table would trap scroll after long toolbars. */
+  body.at-ui.at-files-view:not(.fulldesk) #container #column_l {
+    min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  #p13.at-files-ready #p13filetable {
+    height: auto !important; max-height: none !important;
+    overflow: visible !important; min-height: 132px !important;
+  }
   #p13.at-files-ready .at-file-row {
     grid-template-columns: 30px minmax(0,1fr) minmax(62px,max-content);
     grid-template-areas: "check name size" "check date date";
