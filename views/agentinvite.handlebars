@@ -47,7 +47,7 @@
         }
     </style>
 </head>
-<body id="body" onload="if (typeof(startup) !== 'undefined') startup();" style="display:none;overflow:hidden">
+<body id="body" class="at-agent-invite" onload="if (typeof(startup) !== 'undefined') startup();" style="display:none;overflow:hidden">
     <div id="container">
         <!-- Begin Masthead -->
         <div id="masthead" class="noselect AgentInviteMasthead">
@@ -75,12 +75,13 @@
             </div>
         </div>
         <div id="column_l" style="overflow-y:auto">
+            <div class="at-invite-eyebrow">Приглашение в группу</div>
             <h1><span id="groupname">Remote Agent Installation</span></h1>
-            <p>
+            <p class="at-invite-intro">
                 You have been invited to install an application that will allow a remote operator to securely access your computer including the desktop and files. Only follow the instructions below if this invitation was expected and you know who will be accessing your computer. Select your operating system and follow the instructions below for installation.
             </p>
             <div>
-                <div class="tab">
+                <div class="tab at-invite-platforms">
                     <button id="twintab64" class="tablinks" onclick="openTab(event, 'wintab64')">Windows 64bit</button>
                     <button id="twintab32" class="tablinks" onclick="openTab(event, 'wintab32')">Windows 32bit</button>
                     <button id="twintabarm64" class="tablinks" onclick="openTab(event, 'wintabarm64')">Windows ARM 64bit</button>

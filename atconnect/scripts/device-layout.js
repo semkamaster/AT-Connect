@@ -102,11 +102,14 @@
     const root = el('section', 'at-home');
     root.hidden = true;
     page?.prepend(root);
-    const labels = ['Статистика', 'Быстрые подключения', 'Избранное', 'Группы устройств'];
+    const labels = ['Статистика', 'Быстрые подключения', 'Избранное', 'Группы устройств', 'Отчёты'];
     const key = 'atHomeWidgets';
     // MeshCentral shares localStorage between accounts. Start from this login's server state.
-    const valid = value => Number.isInteger(+value) && +value > 0 && +value < 16;
+    const valid = value => Number.isInteger(+value) && +value > 0 && +value < 32;
     let mask = valid(window.webState?.[key]) ? +window.webState[key] : 11;
+    let homeReportCache = null, homeReportPending = false, homeReportRequestType = null;
+    let homeReportSettings = null;
+    try { homeReportSettings = JSON.parse(window.getstore?.('atHomeReportPreset', 'null') || 'null'); } catch {}
     try { localStorage.setItem(key, String(mask)); } catch {}
     function button(label, action) {
       const b = el('button', '', label);
@@ -132,17 +135,103 @@
       check.type = 'checkbox';
       check.addEventListener('change', () => {
         mask ^= 1 << index;
-        if (window.userinfo?.siteadmin !== 0xFFFFFFFF && (window.userinfo?.siteadmin & 1024)) {
-          edit.title = 'Настройки действуют до выхода из системы';
-        } else {
-          window.putstore?.(key, String(mask));
-        }
+        persistMask();
         render();
       });
       label.append(check, document.createTextNode(title));
       settings.append(label);
       return check;
     });
+    const reportPresetWrap = el('label', 'at-home-report-preset-setting');
+    reportPresetWrap.append(document.createTextNode('Отчёт на карточке '));
+    const reportPresetSelect = el('select');
+    reportPresetSelect.append(new Option('Сеансы за 7 дней', 'sessions'), new Option('Трафик за 30 дней', 'traffic'), new Option('Входы за 7 дней', 'logins'));
+    if (homeReportSettings?.id === 'custom') reportPresetSelect.append(new Option('Пользовательский отчёт', 'custom'));
+    reportPresetSelect.addEventListener('change', () => {
+      const id = reportPresetSelect.value;
+      if (id === 'custom') return;
+      homeReportSettings = id === 'sessions' ? { id, type: 1, groupBy: 2, days: 7 } :
+        id === 'traffic' ? { id, type: 2, groupBy: 1, days: 30 } : { id, type: 3, groupBy: 3, days: 7 };
+      window.putstore?.('atHomeReportPreset', JSON.stringify(homeReportSettings));
+      homeReportCache = null;
+      render();
+    });
+    reportPresetWrap.append(reportPresetSelect);
+    settings.append(reportPresetWrap);
+    function persistMask() {
+      if (window.userinfo?.siteadmin !== 0xFFFFFFFF && (window.userinfo?.siteadmin & 1024)) {
+        edit.title = 'Настройки действуют до выхода из системы';
+      } else {
+        window.putstore?.(key, String(mask));
+      }
+    }
+    window.atEnableHomeReport = () => {
+      try { homeReportSettings = JSON.parse(window.getstore?.('atHomeReportPreset', 'null') || 'null'); } catch {}
+      if (homeReportSettings?.id === 'custom' && !reportPresetSelect.querySelector('option[value="custom"]')) {
+        reportPresetSelect.append(new Option('Пользовательский отчёт', 'custom'));
+      }
+      reportPresetSelect.value = homeReportSettings?.id || 'sessions';
+      mask |= 16;
+      persistMask();
+      if (!root.hidden) render();
+    };
+    const reportNames = { 1: 'Сеансы удалённого доступа', 2: 'Использование трафика', 3: 'История входов', 4: 'Записи базы данных' };
+    function reportBytes(value) {
+      const units = ['Б', 'КБ', 'МБ', 'ГБ', 'ТБ'];
+      let unit = 0;
+      while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit++; }
+      return (unit === 0 ? Math.round(value) : value.toFixed(1)) + ' ' + units[unit];
+    }
+    function requestHomeReport(force) {
+      if (!homeReportSettings?.type || !window.meshserver?.send) return;
+      if (!force && homeReportCache && homeReportCache.type === homeReportSettings.type && Date.now() - homeReportCache.at < 300000) return;
+      if (homeReportPending) return;
+      const end = homeReportSettings.end || Math.floor(Date.now() / 1000);
+      const start = homeReportSettings.start || end - (homeReportSettings.days || 7) * 86400;
+      let tz = null;
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
+      homeReportPending = true;
+      homeReportRequestType = homeReportSettings.type;
+      window.meshserver.send({ action: 'report', requestId: 'at-home-report', type: homeReportSettings.type,
+        groupBy: homeReportSettings.groupBy || 1, start, end, tz, tf: new Date().getTimezoneOffset(),
+        l: navigator.languages?.[0] || navigator.language, devGroup: homeReportSettings.devGroup || null,
+        showTraffic: !!homeReportSettings.showTraffic });
+    }
+    function showHomeReport(card, data) {
+      const body = el('div', 'at-home-report-body');
+      const entries = Object.values(data?.groups || {}).flatMap(group => group?.entries || []);
+      const metrics = [];
+      if (homeReportSettings.type === 1) {
+        metrics.push(['Сеансов', entries.length]);
+        metrics.push(['Общее время', entries.reduce((sum, entry) => sum + (Number(entry.length) || 0), 0) + ' сек']);
+      } else if (homeReportSettings.type === 2) {
+        metrics.push(['Входящий трафик', reportBytes(entries.reduce((sum, entry) => sum + (Number(entry.bytesin) || 0), 0))]);
+        metrics.push(['Исходящий трафик', reportBytes(entries.reduce((sum, entry) => sum + (Number(entry.bytesout) || 0), 0))]);
+      } else if (homeReportSettings.type === 3) {
+        metrics.push(['Событий входа', entries.length]);
+        metrics.push(['Ошибок', entries.filter(entry => Number(entry.msg) !== 107).length]);
+      } else {
+        metrics.push(['Типов записей', entries.length]);
+        metrics.push(['Всего записей', entries.reduce((sum, entry) => sum + (Number(entry.recordcount) || 0), 0)]);
+      }
+      const stats = el('div', 'at-home-report-stats');
+      for (const [label, value] of metrics) {
+        const item = el('div', 'at-home-report-stat');
+        item.append(el('strong', '', String(value)), el('small', '', label));
+        stats.append(item);
+      }
+      const refresh = button('Обновить', () => { homeReportCache = null; requestHomeReport(true); });
+      refresh.className = 'at-home-report-refresh';
+      body.append(stats, refresh);
+      card.append(body);
+    }
+    window.atDashboardReportResult = data => {
+      homeReportPending = false;
+      const receivedType = homeReportRequestType;
+      homeReportRequestType = null;
+      if (receivedType === homeReportSettings?.type) homeReportCache = { type: receivedType, data, at: Date.now() };
+      render();
+    };
     function close() {
       if (root.hidden) return;
       root.hidden = true;
@@ -172,9 +261,11 @@
       checks.forEach((check, i) => {
         check.checked = !!(mask & (1 << i));
         check.disabled = mask === (1 << i);
+        if (i === 4) reportPresetWrap.hidden = !check.checked;
         if (!check.checked) return;
         const card = el('section', 'at-home-card');
-        card.append(el('h2', '', labels[i]));
+        const title = i === 4 && homeReportSettings?.type ? (reportNames[homeReportSettings.type] || labels[i]) : labels[i];
+        card.append(el('h2', '', title));
         content.append(card);
         if (i === 0) {
           card.classList.add('at-home-summary');
@@ -185,6 +276,17 @@
             stats.append(stat);
           });
           card.append(stats);
+          return;
+        }
+        if (i === 4) {
+          if (!homeReportSettings?.type) {
+            card.append(el('p', '', 'Добавьте отчёт со страницы «Мои отчёты».'));
+          } else if (homeReportCache?.type === homeReportSettings.type) {
+            showHomeReport(card, homeReportCache.data);
+          } else {
+            card.append(el('p', 'at-home-report-loading', homeReportPending ? 'Формирую отчёт…' : 'Загружаю данные отчёта…'));
+            requestHomeReport(false);
+          }
           return;
         }
         const list = el('div', 'at-home-list');
@@ -207,6 +309,7 @@
         if (!items.length) list.append(el('p', '', ['', 'Нет доступных рабочих столов в сети', 'Добавьте устройства в избранное через групповое действие.', 'Нет доступных групп'][i]));
       });
       grid.replaceChildren(content);
+      reportPresetSelect.value = homeReportSettings?.id || 'sessions';
     }
     mark.addEventListener('click', () => {
       if (!page || window.xxdialogMode) return;

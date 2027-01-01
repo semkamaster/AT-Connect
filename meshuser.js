@@ -8731,7 +8731,7 @@ module.exports.CreateMeshUser = function (parent, db, ws, req, args, domain, use
                 }
             }
 
-            try { ws.send(JSON.stringify({ action: 'report', data: data })); } catch (ex) { }
+            try { ws.send(JSON.stringify({ action: 'report', data: data, requestId: command.requestId })); } catch (ex) { }
         });
     }
 
@@ -8773,7 +8773,7 @@ module.exports.CreateMeshUser = function (parent, db, ws, req, args, domain, use
             for (var i in userEntries) { userEntries2.push(userEntries[i]); }
             data.groups[0].entries = userEntries2;
 
-            try { ws.send(JSON.stringify({ action: 'report', data: data })); } catch (ex) { }
+            try { ws.send(JSON.stringify({ action: 'report', data: data, requestId: command.requestId })); } catch (ex) { }
         });
     }
 
@@ -8828,7 +8828,7 @@ module.exports.CreateMeshUser = function (parent, db, ws, req, args, domain, use
                 }
             }
 
-            try { ws.send(JSON.stringify({ action: 'report', data: data })); } catch (ex) { }
+            try { ws.send(JSON.stringify({ action: 'report', data: data, requestId: command.requestId })); } catch (ex) { }
         });
     }
 
@@ -8838,7 +8838,7 @@ module.exports.CreateMeshUser = function (parent, db, ws, req, args, domain, use
             var data = { groups: { 0: { entries: [] } } };
             data.columns = [{ id: 'record', title: "Record", format: 'records' }, { id: 'recordcount', title: "Count", align: 'center', sumBy: true }];
             for (var i in stats) { if ((i != 'total') && (stats[i] > 0)) { data.groups[0].entries.push({ record: i, recordcount: stats[i] }); } }
-            try { ws.send(JSON.stringify({ action: 'report', data: data })); } catch (ex) { }
+            try { ws.send(JSON.stringify({ action: 'report', data: data, requestId: command.requestId })); } catch (ex) { }
         });
     }
 
