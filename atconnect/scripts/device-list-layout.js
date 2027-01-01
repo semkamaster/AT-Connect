@@ -195,6 +195,12 @@
           typeof window.onDeviceViewChange === 'function') {
         window.onDeviceViewChange(1);
       }
+      // Group order is fixed in AT-connect, including for users with an old saved sort.
+      // Keep the native select in the DOM because mainUpdate reads it.
+      if (Number(window.xxcurrentView) === 1 && sort.selectedIndex !== 0) {
+        sort.selectedIndex = 0;
+        sort.dispatchEvent(new Event('change', { bubbles: true }));
+      }
       const grouped = Number(window.xxcurrentView) === 1 && view.value === '1' &&
         sort.selectedIndex === 0;
       list.classList.toggle('at-grouped-devices', grouped);

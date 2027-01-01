@@ -342,6 +342,19 @@
     tabBar.setAttribute('aria-label', 'Разделы устройства');
     header.append(top, tabBar);
     column.prepend(header);
+    const sectionLabel = el('label', 'at-device-section-picker');
+    const sectionSelect = el('select', 'at-device-section-select');
+    sectionSelect.setAttribute('aria-label', 'Раздел устройства');
+    sectionLabel.append(el('span', '', 'Раздел'), sectionSelect);
+    tabBar.append(sectionLabel);
+    sectionSelect.addEventListener('change', () => {
+      const section = tabs.find(([, target]) => String(target) === sectionSelect.value);
+      if (section && available(document.getElementById(section[0])) && typeof window.go === 'function') {
+        closeActions();
+        window.go(section[1]);
+      }
+    });
+    let sectionSignature = '';
     const tabButtons = [];
     for (const [id, view, symbol, label] of tabs) {
       const b = el('button', 'at-device-tab');
@@ -442,6 +455,14 @@
       document.body.classList.toggle('at-device-list-view', view === 1);
       const active = view >= 9 && view < 20 && !!window.currentNode;
       document.body.classList.toggle('at-device-view', active);
+      const desktopView = active && view === 11;
+      const enteringDesktop = desktopView && !document.body.classList.contains('at-desktop-view');
+      document.body.classList.toggle('at-desktop-view', desktopView);
+      if (enteringDesktop && window.matchMedia('(max-width: 800px)').matches) {
+        requestAnimationFrame(() => {
+          if (Number(window.xxcurrentView) === 11 && !document.body.classList.contains('fulldesk')) window.deskAdjust?.();
+        });
+      }
       const mainView = [1, 3, 4, 5, 6, 40, 41, 42, 43, 50, 51, 52, 60, 115].includes(view);
       document.body.classList.toggle('at-main-view', mainView && !active);
       header.hidden = !active;
@@ -467,11 +488,24 @@
       const connectLabel = connected ? 'Отключить' : 'Подключить';
       if (connect.textContent !== connectLabel) connect.textContent = connectLabel;
       connect.classList.toggle('at-button-disconnect', connected);
+      const sections = [];
       for (const [id, target, b] of tabButtons) {
         b.hidden = !available(document.getElementById(id));
         b.classList.toggle('active', view === target);
         if (view === target) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+        if (!b.hidden) sections.push([target, b.textContent]);
       }
+      const signature = JSON.stringify(sections);
+      if (signature !== sectionSignature) {
+        sectionSignature = signature;
+        sectionSelect.replaceChildren(...sections.map(([target, label]) => {
+          const option = el('option', '', label);
+          option.value = String(target);
+          return option;
+        }));
+      }
+      sectionLabel.hidden = sections.length === 0;
+      if (sectionSelect.value !== String(view)) sectionSelect.value = String(view);
       arrangeSummary(); arrangePower();
       refreshActions(); refreshTools(view);
     }
