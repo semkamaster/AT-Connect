@@ -62,6 +62,9 @@
       nativeControl('p13UploadButton', '↑ Загрузить', 'Загрузить файлы на устройство'),
       nativeControl('p13DownloadButton', '↓ Скачать', 'Скачать выбранные файлы')
     );
+    const libraryButton = element('button', 'at-file-control at-file-library-button', '↑ Из хранилища сервера');
+    libraryButton.type = 'button';
+    libraryButton.title = 'Перенести файл из «Моих файлов» напрямую на устройство';
     const selection = element('div', 'at-file-selection');
     const count = element('span', 'at-file-count');
     count.setAttribute('role', 'status');
@@ -111,7 +114,167 @@
     sortLabel.append(sorting); sizeLabel.append(size);
     viewGrid.append(sortLabel, sizeLabel); viewMenu.append(viewSummary, viewGrid);
     menus.append(actionMenu, viewMenu);
-    controls.append(primary, selection, menus);
+    controls.append(primary, libraryButton, selection, menus);
+    function transferContext() {
+      const node = window.currentNode, session = window.files;
+      if (Number(window.xxcurrentView) !== 13 || !node || !session || session.state !== 3 ||
+          session.contype === 2 || window.filesNode?._id !== node._id || !(node.conn & 1) ||
+          node.mtype !== 2 || upload.disabled || !window.p13filetree ||
+          !(window.userinfo?.siteadmin & 8) || (window.features & 8)) return null;
+      const parts = window.p13filetreelocation;
+      if (!Array.isArray(parts)) return null;
+      const win = window.isWindowsNode?.(node);
+      const folder = win ? (parts.join('\\') + '\\') : ('/' + parts.join('/'));
+      if (win && !/^[a-z]:\\/i.test(folder)) return null;
+      return { id: node._id, name: node.name || node._id, folder };
+    }
+
+    function openLibrary() {
+      const context = transferContext();
+      if (!context || document.querySelector('.at-library-dialog[open]')) return;
+      const dialog = element('dialog', 'at-library-dialog');
+      dialog.setAttribute('aria-labelledby', 'at-library-heading');
+      dialog.setAttribute('data-at-no-brand', '');
+      const heading = element('h2', '', 'Из хранилища сервера');
+      heading.id = 'at-library-heading';
+      const target = element('p', 'at-library-target', context.name + ' · ' + context.folder);
+      const toolbar = element('div', 'at-library-toolbar');
+      const upButton = element('button', '', '↑ Выше');
+      const refresh = element('button', '', '↻ Обновить');
+      const breadcrumb = element('div', 'at-library-breadcrumb');
+      const rows = element('div', 'at-library-list');
+      rows.setAttribute('aria-label', 'Файлы на сервере');
+      const selectionHint = element('p', 'at-library-selection', 'Выберите один файл.');
+      const overwriteLabel = element('label', 'at-library-overwrite');
+      const overwrite = element('input');
+      overwrite.type = 'checkbox';
+      overwriteLabel.append(overwrite, document.createTextNode(' Заменить файл, если он уже существует'));
+      const feedback = element('div', 'at-library-feedback');
+      feedback.setAttribute('role', 'status');
+      feedback.setAttribute('aria-live', 'polite');
+      const actions = element('div', 'at-library-actions');
+      const close = element('button', '', 'Отмена');
+      const send = element('button', 'at-library-send', 'Отправить на устройство');
+      for (const button of [upButton, refresh, close, send]) button.type = 'button';
+      toolbar.append(upButton, refresh);
+      actions.append(close, send);
+      dialog.append(heading, target, toolbar, breadcrumb, rows, selectionHint, overwriteLabel, feedback, actions);
+
+      let segments = [], selected = null, sending = false, tree = window.filetree;
+      function getFolder() {
+        let current = tree;
+        const valid = [];
+        for (const key of segments) {
+          if (!Object.hasOwn(current?.f || {}, key)) break;
+          current = current.f[key];
+          valid.push(key);
+        }
+        segments = valid;
+        return current;
+      }
+      function sizeLabel(bytes) {
+        if (!Number.isFinite(bytes)) return '';
+        if (bytes < 1024) return bytes + ' Б';
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' КБ';
+        if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + ' МБ';
+        return (bytes / 1073741824).toFixed(2) + ' ГБ';
+      }
+      function render() {
+        rows.replaceChildren();
+        const current = getFolder();
+        let parent = tree, labels = [];
+        for (const key of segments) {
+          parent = parent.f[key];
+          labels.push(parent.t === 1 ? 'Мои файлы' : (parent.n || key));
+        }
+        breadcrumb.textContent = ['Хранилище', ...labels].join(' / ');
+        upButton.disabled = segments.length === 0 || sending;
+        const entries = Object.entries(current?.f || {}).filter(([, item]) => item && [1, 2, 3, 4].includes(item.t));
+        entries.sort((a, b) => Number(a[1].t === 3) - Number(b[1].t === 3) || String(a[1].n || a[0]).localeCompare(String(b[1].n || b[0]), 'ru'));
+        if (selected && !entries.some(([key, item]) => item.t === 3 && [...segments, key].join('/') === selected.path)) selected = null;
+        for (const [key, item] of entries) {
+          const label = item.t === 1 ? 'Мои файлы' : (item.n || key);
+          const row = element('button', 'at-library-row');
+          row.type = 'button';
+          const icon = element('span', 'at-library-icon', item.t === 3 ? '▤' : '▰');
+          icon.setAttribute('aria-hidden', 'true');
+          const name = element('span', 'at-library-name', label);
+          const meta = element('span', 'at-library-size', item.t === 3 ? sizeLabel(item.s) : '›');
+          row.append(icon, name, meta);
+          row.disabled = sending;
+          if (item.t === 3) {
+            const path = [...segments, key].join('/');
+            row.setAttribute('aria-pressed', String(selected?.path === path));
+            row.addEventListener('click', () => {
+              selected = { path, label, size: item.s };
+              feedback.textContent = '';
+              render();
+              rows.querySelector('[aria-pressed="true"]')?.focus();
+            });
+          } else {
+            row.addEventListener('click', () => { segments.push(key); selected = null; feedback.textContent = ''; render(); });
+          }
+          rows.append(row);
+        }
+        if (!entries.length) rows.append(element('p', 'at-library-empty', 'Нет доступных файлов или папок.'));
+        selectionHint.textContent = selected ? ('Выбран: ' + selected.label + ' · ' + sizeLabel(selected.size)) : 'Выберите один файл.';
+        send.disabled = !selected || sending;
+      }
+      upButton.addEventListener('click', () => { segments.pop(); selected = null; feedback.textContent = ''; render(); });
+      refresh.addEventListener('click', () => {
+        if (window.meshserver?.State === 2) window.meshserver.send({ action: 'files' });
+        feedback.textContent = 'Запрошен актуальный список файлов.';
+      });
+      close.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('cancel', event => { if (sending) event.preventDefault(); });
+      send.addEventListener('click', async () => {
+        if (!selected || sending) return;
+        const now = transferContext();
+        if (!now || now.id !== context.id || now.folder !== context.folder) {
+          feedback.textContent = 'Устройство или папка изменились. Откройте окно заново.';
+          return;
+        }
+        sending = true;
+        close.disabled = refresh.disabled = overwrite.disabled = true;
+        feedback.textContent = 'Отправляю запрос серверу…'; render();
+        try {
+          const response = await fetch((window.domainUrl || '/') + 'atconnect-server-file.ashx', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ auth: window.authCookie, nodeid: context.id, folder: context.folder,
+              source: selected.path, overwrite: overwrite.checked })
+          });
+          if (response.status !== 202) {
+            const messages = { 400: 'Недопустимый путь или файл.', 401: 'Сессия истекла. Обновите страницу.',
+              403: 'Нет прав на источник или устройство.', 404: 'Файл не найден. Обновите список.',
+              409: 'Агент не подключён или файл изменился.', 412: 'Требуется уведомление или согласие пользователя. Используйте обычную загрузку.',
+              422: 'Этот тип агента не поддерживает прямую загрузку.', 503: 'Сервер не готов к защищённой передаче.' };
+            feedback.textContent = messages[response.status] || 'Сервер не принял запрос.';
+          } else {
+            const result = await response.json();
+            if (result.queued !== true) throw new Error('Invalid response');
+            feedback.textContent = 'Запрос отправлен агенту. После завершения обновите список файлов на устройстве. Установка не запускается.';
+            selected = null;
+            close.textContent = 'Закрыть';
+          }
+        } catch {
+          feedback.textContent = 'Не удалось получить подтверждение от сервера. Проверьте папку перед повтором.';
+        } finally {
+          sending = false;
+          close.disabled = refresh.disabled = overwrite.disabled = false;
+          render();
+        }
+      });
+      const poll = setInterval(() => {
+        if (!sending && tree !== window.filetree) { tree = window.filetree; render(); }
+      }, 500);
+      dialog.addEventListener('close', () => { clearInterval(poll); dialog.remove(); libraryButton.focus(); }, { once: true });
+      document.body.append(dialog);
+      render();
+      dialog.showModal();
+      if (window.meshserver?.State === 2) window.meshserver.send({ action: 'files' });
+    }
+    libraryButton.addEventListener('click', openLibrary);
     const pathGroup = element('div', 'at-file-path-group');
     const pathHeading = element('div', 'at-file-path-heading', 'Текущая папка');
     const pathTools = element('div', 'at-file-path-tools');
@@ -174,6 +337,8 @@
       const connected = pathRow.style.display !== 'none' && (window.files == null || window.files.state === 3);
       page.classList.toggle('at-files-connected', connected);
       status.dataset.atFilesOnline = connected ? 'true' : 'false';
+      libraryButton.hidden = !(window.userinfo?.siteadmin & 8) || Boolean(window.features & 8);
+      libraryButton.disabled = !transferContext();
       controls.hidden = !connected;
       pathGroup.hidden = !connected;
       if (!connected) { actionMenu.open = false; viewMenu.open = false; }
@@ -204,6 +369,7 @@
     observer.observe(crumbs, { childList: true });
     observer.observe(pathRow, { attributes: true, attributeFilter: ['style'] });
     observer.observe(status, { childList: true, characterData: true, subtree: true });
+    observer.observe(upload, { attributes: true, attributeFilter: ['disabled'] });
     observer.observe(page, { attributes: true, attributeFilter: ['style'] });
     // Native selects, checkbox controls and native select-all still own the selection.
     list.addEventListener('change', schedule);
