@@ -260,7 +260,21 @@
       const updateInitial = () => {
         const name = userName.textContent.trim();
         userButton.dataset.atInitial = name ? Array.from(name)[0].toLocaleLowerCase() : '';
+        userButton.title = name;
+        userButton.setAttribute('aria-label', name ? 'Профиль: ' + name : 'Профиль');
       };
+      userButton.setAttribute('role','button');
+      userButton.tabIndex = 0;
+      const menu = document.getElementById('userDropdownMenu');
+      if (menu) {
+        userButton.setAttribute('aria-controls',menu.id);
+        const syncExpanded = () => userButton.setAttribute('aria-expanded', String(menu.classList.contains('show') || menu.style.display === 'block'));
+        new MutationObserver(syncExpanded).observe(menu,{attributes:true,attributeFilter:['class','style']});
+        syncExpanded();
+      }
+      userButton.addEventListener('keydown',event => {
+        if ((event.key === 'Enter' || event.key === ' ') && event.target === userButton) { event.preventDefault(); userButton.click(); }
+      });
       updateInitial();
       new MutationObserver(updateInitial).observe(userName, { childList: true, characterData: true, subtree: true });
     }
