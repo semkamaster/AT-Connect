@@ -2494,6 +2494,160 @@ body.at-ui #p20main .at-device-group-table > tbody > tr > th {
   font-weight: 650;
 }
 body.at-ui #p20main .at-device-group-table > tbody > tr > td { padding: 10px 14px; }
+
+/* Invitation link page uses the console palette and install-card layout. */
+body.at-agent-invite {
+  min-height: 100vh;
+  overflow: auto !important;
+  background: var(--at-sidebar) !important;
+  color: var(--at-text);
+}
+body.at-agent-invite #container {
+  min-height: 100vh;
+  background: var(--at-sidebar) !important;
+}
+body.at-agent-invite #column_l {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(18px, 3.5vw, 42px) !important;
+  overflow: auto !important;
+  background: var(--at-sidebar) !important;
+  color: var(--at-text) !important;
+}
+body.at-agent-invite #column_l > h1 {
+  margin: 10px 0 8px;
+  color: var(--at-text);
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 700;
+}
+body.at-agent-invite .at-invite-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 4px 11px;
+  border: 1px solid rgba(171, 48, 48, .28);
+  border-radius: 7px;
+  background: rgba(171, 48, 48, .17);
+  color: #F08B8B;
+  font-size: 12px;
+  font-weight: 650;
+}
+body.at-agent-invite .at-invite-intro {
+  max-width: 1100px;
+  margin: 0 0 22px;
+  color: var(--at-muted);
+  line-height: 1.65;
+}
+body.at-agent-invite .at-invite-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--at-line);
+  background: transparent;
+}
+body.at-agent-invite #column_l .at-invite-platforms .tablinks {
+  float: none;
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid var(--at-line);
+  border-radius: 8px;
+  background: var(--at-header);
+  color: var(--at-muted);
+  font: 600 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+body.at-agent-invite #column_l .at-invite-platforms .tablinks:hover,
+body.at-agent-invite #column_l .at-invite-platforms .tablinks:focus-visible {
+  border-color: #6A737F;
+  background: var(--at-workspace);
+  color: var(--at-text);
+}
+body.at-agent-invite #column_l .at-invite-platforms .tablinks.active {
+  border-color: var(--at-red);
+  background: var(--at-red);
+  color: #fff;
+}
+body.at-agent-invite #column_l .tabcontent {
+  box-sizing: border-box;
+  width: 100%;
+  padding: clamp(16px, 2.2vw, 24px);
+  border: 1px solid var(--at-line);
+  border-radius: 12px;
+  background: var(--at-header) !important;
+  color: var(--at-text) !important;
+}
+body.at-agent-invite #column_l .tabcontent h3 {
+  margin: 0 0 8px;
+  color: var(--at-text);
+  font-size: 19px;
+  font-weight: 700;
+}
+body.at-agent-invite #column_l .tabcontent p { color: var(--at-muted); line-height: 1.55; }
+body.at-agent-invite #column_l .tabcontent a:not(:has(img)) {
+  color: #F08B8B;
+  font-weight: 600;
+  text-decoration-color: rgba(240, 139, 139, .55);
+  text-underline-offset: 3px;
+}
+body.at-agent-invite #column_l .tabcontent a:not(:has(img)):hover { color: #FFB0B0; }
+body.at-agent-invite #column_l .tabcontent a[id$="url"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 1px solid var(--at-red);
+  border-radius: 8px;
+  background: var(--at-red);
+  color: #fff;
+  text-decoration: none;
+}
+body.at-agent-invite #column_l .tabcontent a[id$="url"]:hover {
+  border-color: var(--at-red-hover);
+  background: var(--at-red-hover);
+  color: #fff;
+}
+body.at-agent-invite #column_l .tabcontent :is(input[type="button"], button) {
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid var(--at-line);
+  border-radius: 8px;
+  background: var(--at-workspace);
+  color: var(--at-text);
+  font: 650 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+body.at-agent-invite #column_l .tabcontent :is(input[type="button"], button):hover {
+  background: #414751;
+  border-color: #626B77;
+}
+body.at-agent-invite #column_l :is(#winpsinstall64, #winpsinstall32, #winpsinstallarm64, #linuxinstall, #unlinuxinstall) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 46px;
+  margin: 10px 0 8px !important;
+  padding: 13px 14px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--at-line);
+  border-radius: 8px;
+  background: var(--at-console);
+  color: #D6E2F0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+body.at-agent-invite #column_l .tabcontent label { color: var(--at-muted); }
+body.at-agent-invite #column_l .tabcontent input[type="checkbox"] { accent-color: var(--at-red); }
+body.at-agent-invite #column_l .winagent-img { max-width: min(100%, 230px); height: auto; }
+@media (max-width: 640px) {
+  body.at-agent-invite #column_l { padding: 16px !important; }
+  body.at-agent-invite #column_l .at-invite-platforms { gap: 6px; }
+  body.at-agent-invite #column_l .at-invite-platforms .tablinks { flex: 1 1 auto; }
+  body.at-agent-invite #column_l .tabcontent { padding: 16px; }
+}
+
 @media (max-width: 700px) {
   body.at-ui #xdevices .DevSt.at-device-group-header,
   body.at-ui #xdevices td.DevSt { flex-wrap: wrap; }
