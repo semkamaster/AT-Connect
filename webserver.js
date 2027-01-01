@@ -4333,6 +4333,18 @@ module.exports.CreateWebServer = function (parent, db, args, certificates, doneF
 
         // Check the inbound desktop sharing cookie
         var c = obj.parent.decodeCookie(req.query.c, obj.parent.loginCookieEncryptionKey, 5); // 5 minute timeout
+        if (c != null && c.a === 'atconnect-library') {
+            // Direct delivery from private server storage. The existing temporary upload
+            // endpoint below remains unchanged. Recheck permissions before serving bytes.
+            const transfer = require('./atconnect/scripts/server-file-transfer');
+            transfer.resolveDownload(obj, domain, c, req.clientIp, cleanRemoteAddr).then(file => {
+                res.set('Cache-Control', 'no-store');
+                res.sendFile(file.fullpath, function (err) {
+                    if (err && !res.headersSent) res.sendStatus(404);
+                });
+            }).catch(() => { if (!res.headersSent) res.sendStatus(404); });
+            return;
+        }
         if ((c == null) || (c.a != 'tmpdl') || (c.d != domain.id) || (c.nid == null) || (c.f == null) || (obj.common.IsFilenameValid(c.f) == false)) { res.sendStatus(404); return; }
 
         // Send the file back
@@ -5476,6 +5488,36 @@ module.exports.CreateWebServer = function (parent, db, args, certificates, doneF
 
             res.send('');
         });
+    }
+
+    // Queue a private server file for delivery to one authorized connected agent.
+    async function handleAtconnectServerFileTransfer(req, res) {
+        const domain = checkUserIpAddress(req, res);
+        if (domain == null) return;
+        const body = req.body;
+        if (!req.session || typeof req.session.userid !== 'string' || typeof req.session.x !== 'string' ||
+            !body || typeof body.auth !== 'string' || body.auth.length > 4096) { res.sendStatus(401); return; }
+        const cookie = obj.parent.decodeCookie(body.auth, obj.parent.loginCookieEncryptionKey, 60);
+        if (!cookie || cookie.userid !== req.session.userid || cookie.domainid !== domain.id ||
+            cookie.x !== req.session.x || !checkAuthCookie(cookie, req) || isDeviceShareGuestCookie(cookie)) {
+            res.sendStatus(401); return;
+        }
+        const user = obj.users[req.session.userid];
+        if (!user || obj.force2factorPending(domain, user, req)) { res.sendStatus(401); return; }
+        const transfer = require('./atconnect/scripts/server-file-transfer');
+        try {
+            const result = await transfer.queueTransfer(obj, domain, user, body, req.session.x, req.clientIp);
+            const targets = obj.CreateNodeDispatchTargets(result.node.meshid, result.node._id, ['server-users', user._id]);
+            parent.DispatchEvent(targets, obj, {
+                etype: 'node', userid: user._id, username: user.name, nodeid: result.node._id,
+                action: 'batchupload', msg: 'Server file delivery requested: ' + result.name + ' to ' + result.folder,
+                domain: domain.id
+            });
+            // This confirms dispatch, not successful writing on the endpoint.
+            res.status(202).json({ queued: true, name: result.name, size: result.size });
+        } catch (err) {
+            res.sendStatus(err instanceof transfer.TransferError ? err.status : 500);
+        }
     }
 
     // Subscribe to all events we are allowed to receive
@@ -7761,6 +7803,7 @@ module.exports.CreateWebServer = function (parent, db, args, certificates, doneF
                 obj.app.get(url + 'commander.ashx', handleMeshCommander);
                 obj.app.post(url + 'uploadfile.ashx', obj.bodyParser.urlencoded({ extended: false }), handleUploadFile);
                 obj.app.post(url + 'uploadfilebatch.ashx', obj.bodyParser.urlencoded({ extended: false }), handleUploadFileBatch);
+                obj.app.post(url + 'atconnect-server-file.ashx', obj.bodyParser.json({ limit: '16kb' }), handleAtconnectServerFileTransfer);
                 obj.app.post(url + 'customiconupload.ashx', handleCustomIconUpload);
                 obj.app.post(url + 'customicondelete.ashx', obj.bodyParser.urlencoded({ extended: false }), handleCustomIconDelete);
                 obj.app.get(url + 'icons/custom/*', handleCustomIconDownload);

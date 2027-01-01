@@ -186,3 +186,109 @@ test('file manager summary counts native file checkboxes without changing select
   assert.deepEqual(countFileEntries([]), { folders: 0, files: 0, selected: 0, total: 0 });
   assert.equal(countFileEntries([{ kind: '999', checked: true }]).selected, 1);
 });
+
+const transfer = require('../scripts/server-file-transfer');
+
+test('private server file transfer uses the native agent download without browser file bytes', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'atconnect-library-'));
+  try {
+    const domain = { id: '', url: '/' };
+    const user = { _id: 'user//tech', domain: '', siteadmin: 8, name: 'tech', links: {} };
+    const node = { _id: 'node//pos', meshid: 'mesh//stores', mtype: 2 };
+    const accountRoot = path.join(root, 'domain', 'user-tech');
+    const groupRoot = path.join(root, 'domain', 'mesh-stores');
+    fs.mkdirSync(accountRoot, { recursive: true });
+    fs.mkdirSync(groupRoot, { recursive: true });
+    fs.writeFileSync(path.join(accountRoot, 'Artix.deb'), 'package');
+    fs.writeFileSync(path.join(groupRoot, 'Driver.exe'), 'driver');
+    let dispatched, cookie, rights = 8, groupRights = 32;
+    const agent = { authenticated: 2, remoteaddr: '192.0.2.1', agentInfo: { agentId: 6 },
+      send: data => { dispatched = JSON.parse(data); } };
+    const web = {
+      filespath: root, users: { [user._id]: user }, meshes: { [node.meshid]: {} }, userGroups: {},
+      wsagents: { [node._id]: agent }, destroyedSessions: {}, webCertificateFullHashs: { '': 'certificate-hash' },
+      parent: { meshAgentsArchitectureNumbers: { 6: { platform: 'linux' }, 4: { platform: 'win32' } },
+        loginCookieEncryptionKey: Buffer.alloc(32), encodeCookie: data => { cookie = data; return 'encrypted-token'; } },
+      GetNodeWithRights: (d, u, id, callback) => callback(id === node._id ? node : null, rights, true),
+      getServerFilePath: (u, d, source) => {
+        const parts = source.split('/');
+        const owner = parts.slice(0, 3).join('/');
+        const base = owner === u._id ? accountRoot : owner === node.meshid && groupRights ? groupRoot : null;
+        return base && { fullpath: path.join(base, ...parts.slice(3)), name: parts.length > 3 ? parts.at(-1) : '' };
+      }
+    };
+    const request = { nodeid: node._id, source: user._id + '/Artix.deb', folder: '/tmp/distributives' };
+    const queued = await transfer.queueTransfer(web, domain, user, request, 'session', '192.0.2.2');
+    assert.equal(queued.name, 'Artix.deb');
+    assert.equal(dispatched.action, 'wget');
+    assert.equal(dispatched.path, '/tmp/distributives/Artix.deb');
+    assert.equal(dispatched.urlpath, '/agentdownload.ashx?c=encrypted-token');
+    assert.equal(dispatched.overwrite, false);
+    assert.equal(dispatched.createFolder, false);
+    assert.equal(dispatched.servertlshash, Buffer.from('certificate-hash').toString('hex'));
+    assert.equal(cookie.nid, node._id);
+    assert.equal(cookie.a, 'atconnect-library');
+    assert.match(cookie.once, /^[a-f0-9]{32}$/);
+    assert.equal(fs.readFileSync((await transfer.resolveDownload(web, domain, cookie, '192.0.2.1')).fullpath, 'utf8'), 'package');
+    await assert.rejects(transfer.resolveDownload(web, domain, cookie, '192.0.2.9'), { status: 403 });
+    web.destroyedSessions[user._id + '/session'] = true;
+    await assert.rejects(transfer.resolveDownload(web, domain, cookie, '192.0.2.1'), { status: 403 });
+    delete web.destroyedSessions[user._id + '/session'];
+    rights = 0x408;
+    await assert.rejects(transfer.resolveDownload(web, domain, cookie, '192.0.2.1'), { status: 403 });
+    await assert.rejects(transfer.queueTransfer(web, domain, user, request, 'session', '192.0.2.2'), { status: 403 });
+    rights = 8;
+    fs.writeFileSync(path.join(accountRoot, 'Artix.deb'), 'changed package');
+    await assert.rejects(transfer.resolveDownload(web, domain, cookie, '192.0.2.1'), { status: 409 });
+    fs.symlinkSync(path.join(groupRoot, 'Driver.exe'), path.join(accountRoot, 'escape.exe'));
+    await assert.rejects(transfer.resolveSource(web, domain, user, user._id + '/escape.exe'), { status: 403 });
+    await assert.rejects(transfer.resolveSource(web, domain, user, user._id + '/../mesh-stores/Driver.exe'), { status: 400 });
+    await assert.rejects(transfer.resolveSource(web, domain, user, 'user/other/tech/Artix.deb'), { status: 400 });
+    await assert.rejects(transfer.resolveSource(web, domain, user, 'user//other/Artix.deb'), { status: 403 });
+    agent.agentInfo.agentId = 4;
+    await transfer.queueTransfer(web, domain, user, { ...request, source: node.meshid + '/Driver.exe', folder: 'C:\\Temp', overwrite: true }, 'session', '192.0.2.2');
+    assert.equal(dispatched.path, 'C:\\Temp\\Driver.exe');
+    assert.equal(dispatched.overwrite, true);
+    groupRights = 0;
+    await assert.rejects(transfer.resolveDownload(web, domain, cookie, '192.0.2.1'), { status: 403 });
+    groupRights = 32;
+    web.meshes[node.meshid].consent = 32;
+    await assert.rejects(transfer.queueTransfer(web, domain, user, { ...request, folder: 'C:\\Temp' }, 'session', '192.0.2.2'), { status: 412 });
+    web.meshes[node.meshid].consent = 0;
+    web.userGroups['ugrp//staff'] = { links: { [node._id]: {} }, consent: 4 };
+    user.links['ugrp//staff'] = {};
+    await assert.rejects(transfer.authorizeTarget(web, domain, user, node._id), { status: 412 });
+    delete user.links['ugrp//staff'];
+    agent.authenticated = 0;
+    await assert.rejects(transfer.authorizeTarget(web, domain, user, node._id), { status: 409 });
+    user.siteadmin = 0;
+    await assert.rejects(transfer.resolveSource(web, domain, user, request.source), { status: 403 });
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('server delivery constructs paths for the endpoint OS, not the server OS', () => {
+  assert.equal(transfer.targetPath('win32', 'D:/Distrib/', 'setup.exe').path, 'D:\\Distrib\\setup.exe');
+  assert.equal(transfer.targetPath('linux', '/tmp', 'package.deb').path, '/tmp/package.deb');
+  for (const folder of ['C:', 'C:Temp', '\\\\server\\share', 'C:\\Temp\\..', 'C:\\Temp:stream']) {
+    assert.throws(() => transfer.targetPath('win32', folder, 'setup.exe'), { status: 400 });
+  }
+  assert.throws(() => transfer.targetPath('win32', 'C:\\Temp', 'aux.txt'), { status: 400 });
+  assert.throws(() => transfer.targetPath('linux', '/tmp/../etc', 'package.deb'), { status: 400 });
+  assert.throws(() => transfer.targetPath('linux', '/tmp', '../package.deb'), { status: 400 });
+});
+
+test('file manager tracks the native agent redirect State through connection and disconnect', () => {
+  const { fileSessionConnected } = require('../scripts/file-manager-ui');
+  const redirect = { State: 0 };
+  assert.equal(fileSessionConnected(redirect), false);
+  redirect.State = 1;
+  assert.equal(fileSessionConnected(redirect), false);
+  redirect.State = 2;
+  assert.equal(fileSessionConnected(redirect), false);
+  redirect.State = 3;
+  assert.equal(fileSessionConnected(redirect), true);
+  assert.equal(fileSessionConnected({ state: 3 }), false);
+  redirect.State = 0;
+  assert.equal(fileSessionConnected(redirect), false);
+  assert.equal(fileSessionConnected(null), false);
+});
