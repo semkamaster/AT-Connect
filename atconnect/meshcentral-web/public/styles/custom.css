@@ -1468,3 +1468,53 @@ body.at-ui.at-device-list-view #column_l #p1.at-home-open > :not(.at-home) { dis
   body.at-ui.at-device-view:not(.fulldesk) #p10 { height: auto !important; overflow: visible !important; }
   body.at-ui.at-device-view:not(.fulldesk) #p10info { flex: none !important; }
 }
+
+/* A remote desktop session needs the remaining mobile viewport, not a second
+   full-height page underneath the AT-connect header. Keep native controls and
+   the existing full-screen mode; only compact the duplicate header actions. */
+@media (max-width: 800px) {
+  body.at-ui.at-desktop-view:not(.fulldesk) #container #column_l {
+    display: flex !important; flex-direction: column; min-height: 0;
+    overflow: hidden !important;
+  }
+  body.at-ui.at-desktop-view:not(.fulldesk) .at-device-header {
+    flex: 0 0 auto; margin-bottom: 6px;
+  }
+  body.at-ui.at-desktop-view:not(.fulldesk) .at-device-top {
+    grid-template-columns: 44px minmax(0,1fr) auto; align-items: center;
+    padding: 8px 10px; gap: 8px;
+  }
+  body.at-ui.at-desktop-view:not(.fulldesk) .at-device-top:has(.at-back[hidden]) .at-device-heading {
+    grid-column: 1 / 3;
+  }
+  body.at-ui.at-desktop-view:not(.fulldesk) .at-device-actions {
+    grid-column: 3; grid-row: 1; justify-content: flex-end; gap: 4px;
+  }
+  body.at-ui.at-desktop-view:not(.fulldesk) .at-device-actions > .at-button,
+  body.at-ui.at-desktop-view:not(.fulldesk) .at-device-actions > .at-action-wrap {
+    display: none !important;
+  }
+  body.at-ui.at-desktop-view:not(.fulldesk) .at-title-tools {
+    flex: 0 0 auto; gap: 4px;
+  }
+  body.at-ui.at-desktop-view:not(.fulldesk) .at-title-tools .at-button {
+    min-width: 44px; padding: 6px;
+  }
+  body.at-ui.at-desktop-view:not(.fulldesk) #p11 {
+    flex: 1 1 0 !important; min-height: 0 !important; height: auto !important;
+    display: flex !important; flex-direction: column; overflow: hidden !important;
+  }
+  body.at-ui.at-desktop-view:not(.fulldesk) #deskarea0 {
+    flex: 1 1 0 !important; min-height: 0 !important;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  body.at-ui.at-desktop-view:not(.fulldesk) #deskarea1,
+  body.at-ui.at-desktop-view:not(.fulldesk) #deskarea4 {
+    flex: 0 0 auto; flex-wrap: nowrap !important; overflow-x: auto !important;
+  }
+  body.at-ui.at-desktop-view:not(.fulldesk) #deskarea3x {
+    flex: 1 1 0 !important; min-height: 0 !important;
+    height: auto !important; max-height: none !important;
+  }
+  body.at-ui.at-desktop-view:not(.fulldesk) #column_l_bottomgap { display: none; }
+}

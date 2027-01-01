@@ -455,6 +455,14 @@
       document.body.classList.toggle('at-device-list-view', view === 1);
       const active = view >= 9 && view < 20 && !!window.currentNode;
       document.body.classList.toggle('at-device-view', active);
+      const desktopView = active && view === 11;
+      const enteringDesktop = desktopView && !document.body.classList.contains('at-desktop-view');
+      document.body.classList.toggle('at-desktop-view', desktopView);
+      if (enteringDesktop && window.matchMedia('(max-width: 800px)').matches) {
+        requestAnimationFrame(() => {
+          if (Number(window.xxcurrentView) === 11 && !document.body.classList.contains('fulldesk')) window.deskAdjust?.();
+        });
+      }
       const mainView = [1, 3, 4, 5, 6, 40, 41, 42, 43, 50, 51, 52, 60, 115].includes(view);
       document.body.classList.toggle('at-main-view', mainView && !active);
       header.hidden = !active;
