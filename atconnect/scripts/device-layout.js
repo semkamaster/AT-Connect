@@ -342,6 +342,19 @@
     tabBar.setAttribute('aria-label', 'Разделы устройства');
     header.append(top, tabBar);
     column.prepend(header);
+    const sectionLabel = el('label', 'at-device-section-picker');
+    const sectionSelect = el('select', 'at-device-section-select');
+    sectionSelect.setAttribute('aria-label', 'Раздел устройства');
+    sectionLabel.append(el('span', '', 'Раздел'), sectionSelect);
+    tabBar.append(sectionLabel);
+    sectionSelect.addEventListener('change', () => {
+      const section = tabs.find(([, target]) => String(target) === sectionSelect.value);
+      if (section && available(document.getElementById(section[0])) && typeof window.go === 'function') {
+        closeActions();
+        window.go(section[1]);
+      }
+    });
+    let sectionSignature = '';
     const tabButtons = [];
     for (const [id, view, symbol, label] of tabs) {
       const b = el('button', 'at-device-tab');
@@ -467,11 +480,24 @@
       const connectLabel = connected ? 'Отключить' : 'Подключить';
       if (connect.textContent !== connectLabel) connect.textContent = connectLabel;
       connect.classList.toggle('at-button-disconnect', connected);
+      const sections = [];
       for (const [id, target, b] of tabButtons) {
         b.hidden = !available(document.getElementById(id));
         b.classList.toggle('active', view === target);
         if (view === target) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+        if (!b.hidden) sections.push([target, b.textContent]);
       }
+      const signature = JSON.stringify(sections);
+      if (signature !== sectionSignature) {
+        sectionSignature = signature;
+        sectionSelect.replaceChildren(...sections.map(([target, label]) => {
+          const option = el('option', '', label);
+          option.value = String(target);
+          return option;
+        }));
+      }
+      sectionLabel.hidden = sections.length === 0;
+      if (sectionSelect.value !== String(view)) sectionSelect.value = String(view);
       arrangeSummary(); arrangePower();
       refreshActions(); refreshTools(view);
     }
