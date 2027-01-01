@@ -85,6 +85,7 @@ test('dark theme preserves custom scripts and installs console and logo assets o
     assert.ok(content.includes('function setupServer'));
     assert.ok(content.includes('function setupUsers'));
     assert.ok(content.includes('function setupEvents'));
+    assert.ok(content.includes('function setupAccount'));
     assert.throws(() => setup(root, false, true, true, true));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

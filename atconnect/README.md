@@ -78,3 +78,5 @@ ATCONNECT_BROWSER=webkit node atconnect/test/management-panels.browser.cjs
 ```
 
 **Мои пользователи** and **Мои события** restyle native account permissions, selection, audit filters, event details and export. The profile control uses one responsive layout across tabs, including long usernames, notifications and session-timeout warnings. Browser regression with actual markup/renderers and fixture data: `node atconnect/test/users-events.browser.cjs` or `ATCONNECT_BROWSER=webkit node atconnect/test/users-events.browser.cjs`.
+
+**Моя учётная запись** uses the same responsive palette, with a compact profile, native security indicators, account actions, token list and device-group cards. The original visibility and action handlers are retained. Optional fixture browser regression: `node atconnect/test/account-panel.browser.cjs` (or `ATCONNECT_BROWSER=webkit node atconnect/test/account-panel.browser.cjs`).

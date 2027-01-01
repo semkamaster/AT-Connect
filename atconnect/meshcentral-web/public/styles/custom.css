@@ -2614,3 +2614,153 @@ body.at-ui:not(.login):not(.fulldesk) #container #masthead #userDropdownButton {
 @media (max-width: 800px) {
   body.at-ui:not(.login):not(.fulldesk) #container #column_l :is(#p1title,#p2title,#p20title,#p21title,#p30title,#p31title,[id$="title"]) { padding-right: 62px !important; }
 }
+
+/* My Account: preserve permission-controlled native containers and controls. */
+body.at-ui #p2.at-account-ready {
+  box-sizing: border-box; height: auto !important; min-height: 0; min-width: 0;
+  max-height: none !important; overflow: visible !important; padding: 0 0 18px;
+}
+body.at-ui #p2.at-account-ready #p2title {
+  position: static !important; display: flex; flex-direction: column; align-items: flex-start !important;
+  gap: 4px; width: 100%; height: auto !important; padding: 18px 0 14px !important; min-height: 0;
+  margin: 0 !important; background: transparent !important; color: var(--at-text) !important;
+  border: 0 !important; box-shadow: none !important;
+}
+body.at-ui #p2.at-account-ready #p2title .fs-4 {
+  color: var(--at-text) !important; font-size: clamp(20px,3vw,26px) !important; line-height: 1.2;
+}
+body.at-ui #p2.at-account-ready #p2info {
+  min-width: 0; min-height: 0; height: auto !important; max-height: none !important; padding: 0 !important;
+  overflow: visible !important; background: transparent !important; color: var(--at-text);
+}
+#p2.at-account-ready #p2AccountImageFrame {
+  float: none; display: flex; align-items: center; gap: 13px; flex-wrap: wrap; margin: 0 0 12px;
+  padding: 15px; color: var(--at-text); background: var(--at-header); border: 1px solid var(--at-line);
+  border-radius: 12px; text-align: left; box-sizing: border-box; min-width: 0;
+}
+#p2.at-account-ready #p2AccountImage {
+  height: 66px; width: 66px; margin: 0; flex: 0 0 66px; border-radius: 16px; object-fit: contain;
+  border: 1px solid var(--at-line); background: var(--at-sidebar) !important;
+}
+#p2.at-account-ready .at-account-profile-label { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 130px; }
+#p2.at-account-ready .at-account-name { font-size: 18px; color: var(--at-text); overflow-wrap: anywhere; }
+#p2.at-account-ready #p2AccountImageFrame > div:last-child a {
+  box-sizing: border-box; min-height: 40px; padding: 8px 12px; display: inline-flex; align-items: center;
+  color: var(--at-text); border: 1px solid var(--at-line); border-radius: 8px; background: var(--at-sidebar);
+  text-decoration: none; font-size: 13px; font-weight: 550;
+}
+#p2.at-account-ready .at-account-settings { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 12px; margin-bottom: 12px; min-width: 0; }
+#p2.at-account-ready .at-account-settings:has(> #p2AccountSecurity[style*="display: none"]) #p2AccountActions,
+#p2.at-account-ready .at-account-settings:has(> #p2AccountSecurity[style*="display:none"]) #p2AccountActions { grid-column: 1 / -1; }
+#p2.at-account-ready .at-account-settings:has(> #p2AccountActions[style*="display: none"]) #p2AccountSecurity,
+#p2.at-account-ready .at-account-settings:has(> #p2AccountActions[style*="display:none"]) #p2AccountSecurity { grid-column: 1 / -1; }
+#p2.at-account-ready .at-account-settings:not(:has(> :not([style*="display: none"]):not([style*="display:none"]))) { display: none; }
+#p2.at-account-ready :is(#p2AccountSecurity,#p2AccountActions,#p2logintokens,.at-account-groups) {
+  min-width: 0; padding: 14px; box-sizing: border-box; color: var(--at-text);
+  background: var(--at-header); border: 1px solid var(--at-line); border-radius: 12px;
+}
+#p2.at-account-ready :is(#p2AccountSecurity,#p2AccountActions,#p2logintokens) > p { font-size: 16px; margin: 0 0 12px; color: var(--at-text); }
+#p2.at-account-ready .at-account-security-grid { margin: 0 !important; display: grid; gap: 7px; min-width: 0; }
+#p2.at-account-ready .at-account-security-row {
+  display: flex; align-items: center; flex-direction: row-reverse; justify-content: space-between;
+  background: var(--at-sidebar); border: 1px solid var(--at-line); border-radius: 8px; min-width: 0;
+}
+#p2.at-account-ready .at-account-security-row > span { min-width: 0; flex: 1 1 auto; }
+#p2.at-account-ready .at-account-security-row .p2AccountActions { flex: 0 0 auto; width: auto; display: inline-flex; align-items: center; margin-right: 9px; }
+#p2.at-account-ready .at-account-security-row .p2AccountActions:empty { margin: 0; }
+#p2.at-account-ready .at-account-security-row .p2AccountActions span {
+  color: var(--at-green); font-size: 14px; border-radius: 5px; font-weight: 700; background: var(--at-workspace); padding: 4px 7px;
+}
+#p2.at-account-ready .at-account-link {
+  min-height: 42px; display: flex; align-items: center; box-sizing: border-box; min-width: 0;
+  padding: 9px 11px; color: var(--at-text); text-decoration: none; font-size: 13px; font-weight: 550;
+  line-height: 1.4; gap: 10px; overflow-wrap: anywhere;
+}
+#p2.at-account-ready .at-account-link::after { content: '›'; color: var(--at-muted); flex: 0 0 auto; margin-left: auto; font-size: 17px; }
+#p2.at-account-ready .at-account-link:hover { color: var(--at-text); background: var(--at-workspace); border-radius: 8px; }
+#p2.at-account-ready .at-account-action-group h3 { color: var(--at-muted); font-size: 12px; font-weight: 650; margin: 13px 0 7px; }
+#p2.at-account-ready .at-account-action-group:not(:has(.at-account-action-grid > :not([style*="display: none"]):not([style*="display:none"]))) { display: none; }
+#p2.at-account-ready .at-account-action-grid { display: grid; gap: 7px; min-width: 0; }
+#p2.at-account-ready .at-account-action-grid > span:not(#p2AccountPassActions),
+#p2.at-account-ready .at-account-action-grid > a,
+#p2.at-account-ready #p2AccountPassActions > span,
+#p2.at-account-ready #p2AccountPassActions > a {
+  min-width: 0; background: var(--at-sidebar); border: 1px solid var(--at-line); border-radius: 8px;
+}
+#p2.at-account-ready #p2AccountPassActions { display: grid; gap: 7px; min-width: 0; }
+#p2.at-account-ready .at-account-password-row { display: block; min-width: 0; }
+#p2.at-account-ready #p2nextPasswordUpdateTime { display: block; padding: 0 10px 8px; color: #e9b876; font-size: 12px; overflow-wrap: anywhere; }
+#p2.at-account-ready #p2nextPasswordUpdateTime:empty { display: none; }
+#p2.at-account-ready .at-account-danger { color: #ee9a9a !important; }
+#p2.at-account-ready .at-account-danger::after { color: #ee9a9a; }
+#p2.at-account-ready #p2logintokens { margin: 0 0 12px; }
+#p2.at-account-ready #p2logintokens:empty { display: none; }
+#p2.at-account-ready #p2logintokens .at-account-token-list { margin: 0 !important; min-width: 0; overflow-wrap: anywhere; }
+#p2.at-account-ready #p2logintokens table { width: 100%; table-layout: fixed; margin: 0; border: 1px solid var(--at-line); background: var(--at-sidebar); border-radius: 8px; overflow: hidden; }
+#p2.at-account-ready #p2logintokens table :is(th,td) {
+  background: var(--at-sidebar) !important; color: var(--at-text) !important; border-color: var(--at-line) !important;
+  width: auto !important; font-size: 12px; white-space: normal; overflow-wrap: anywhere;
+}
+#p2.at-account-ready #p2logintokens table :is(th,td):first-child { width: 31% !important; }
+#p2.at-account-ready #p2logintokens td > div { float: none !important; }
+#p2.at-account-ready #p2logintokens td a[role=button] { display: inline-flex; padding: 5px; min-width: 32px; min-height: 32px; align-items: center; justify-content: center; }
+#p2.at-account-ready #p2logintokens > br { display: none; }
+#p2.at-account-ready .at-account-group-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; min-width: 0; }
+#p2.at-account-ready .at-account-group-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+#p2.at-account-ready .at-account-group-title strong { margin: 0; }
+#p2.at-account-ready .at-account-count { color: var(--at-muted); font-size: 12px; background: var(--at-sidebar); border: 1px solid var(--at-line); border-radius: 7px; padding: 5px 8px; }
+#p2.at-account-ready .at-account-group-head button { min-height: 40px; border-radius: 8px; padding: 8px 12px; }
+#p2.at-account-ready #p2meshes > .row { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 8px; margin: 0 !important; min-width: 0; }
+#p2.at-account-ready .at-account-group-cell { width: auto !important; min-width: 0; padding: 0 !important; margin: 0 !important; }
+#p2.at-account-ready .at-account-group-card {
+  height: 100%; background: var(--at-sidebar) !important; border: 1px solid var(--at-line) !important;
+  border-radius: 10px; margin: 0 !important; overflow: hidden; min-width: 0; box-shadow: none !important;
+}
+#p2.at-account-ready .at-account-group-card:hover,
+#p2.at-account-ready .at-account-group-card:focus-within { background: var(--at-workspace) !important; border-color: var(--at-muted) !important; }
+#p2.at-account-ready .at-account-group-card > .row { display: grid; grid-template-columns: 44px minmax(0,1fr); align-items: center; gap: 10px; min-width: 0; padding: 12px; background: transparent !important; margin: 0; }
+#p2.at-account-ready .at-account-group-card > .row > div { width: auto !important; min-width: 0; margin: 0 !important; }
+#p2.at-account-ready .at-account-group-card .card-body { padding: 0 !important; background: transparent !important; min-width: 0; }
+#p2.at-account-ready .at-account-group-card .card-title { color: var(--at-text); font-size: 14px; font-weight: 650; white-space: normal; overflow-wrap: anywhere; margin: 0 0 5px; }
+#p2.at-account-ready .at-account-group-card .card-text { color: var(--at-muted); font-size: 12px; margin: 0; overflow-wrap: anywhere; }
+#p2.at-account-ready .at-account-group-card .g2 { display: none; }
+#p2.at-account-ready .at-account-group-card .mi {
+  width: 40px; height: 40px; margin: 0 !important; border-radius: 9px; background-color: var(--at-workspace);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23DDB06D' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M3 5a2 2 0 012-2h6l2 3h6a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z'/%3E%3Cpath d='M3 9h18M9 13h6m-6 3h6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat; background-size: 24px; background-position: center;
+}
+#p2.at-account-ready #p2noMeshFound { margin: 0; padding: 18px 8px; text-align: center; color: var(--at-muted); }
+#p2.at-account-ready #p2noMeshFound a { color: var(--at-text); }
+@media (max-width: 800px) {
+  #p2.at-account-ready .at-account-settings { grid-template-columns: minmax(0,1fr); }
+  #p2.at-account-ready :is(#p2AccountSecurity,#p2AccountActions,#p2logintokens,.at-account-groups) { padding: 10px; }
+  #p2.at-account-ready #p2AccountImageFrame { padding: 12px; gap: 10px; }
+  #p2.at-account-ready #p2AccountImage { width: 58px; height: 58px; flex-basis: 58px; }
+  #p2.at-account-ready #p2AccountImageFrame > div:last-child { flex: 1 1 100%; }
+  #p2.at-account-ready #p2AccountImageFrame > div:last-child a { min-height: 44px; width: 100%; justify-content: center; }
+  #p2.at-account-ready :is(.at-account-link,.at-account-group-head button) { min-height: 44px; }
+  #p2.at-account-ready #p2meshes > .row { grid-template-columns: minmax(0,1fr); }
+}
+#p2.at-account-ready .at-account-avatar { position: relative; width: 66px; height: 66px; flex: 0 0 66px; }
+#p2.at-account-ready .at-account-avatar-fallback { background: var(--at-sidebar); border: 1px solid var(--at-line); border-radius: 16px; }
+#p2.at-account-ready .at-account-avatar-fallback::before {
+  content: attr(data-initial); position: absolute; inset: 9px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--at-red); color: white; font-size: 23px; font-weight: 700; pointer-events: none;
+}
+#p2.at-account-ready .at-account-avatar-fallback #p2AccountImage { opacity: 0; width: 100%; height: 100%; }
+#p2.at-account-ready #p2nextPasswordUpdateTime { border: 0 !important; }
+@media (min-width: 1100px) {
+  #p2.at-account-ready .at-account-settings { grid-template-columns: minmax(0,1fr) minmax(0,2fr); }
+  #p2.at-account-ready #p2AccountActions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 10px; }
+  #p2.at-account-ready #p2AccountActions > p { grid-column: 1 / -1; margin: 0; }
+  #p2.at-account-ready .at-account-action-group h3 { margin-top: 0; }
+}
+@media (max-width: 800px) {
+  #p2.at-account-ready .at-account-avatar { width: 58px; height: 58px; flex: 0 0 58px; }
+}
+#p2.at-account-ready #p2logintokens td a[role=button] { gap: 4px; color: #ee9a9a; font-weight: 600; text-decoration: none; border: 1px solid var(--at-line); border-radius: 7px; margin: 4px 0 4px 5px; }
+#p2.at-account-ready .at-account-token-label { font-size: 11px; }
+#p2.at-account-ready .at-account-security-row .p2AccountActions span::after { content: ' Настроено'; font-size: 10px; font-weight: 550; }
+@media (max-width: 360px) {
+  #p2.at-account-ready .at-account-security-row .p2AccountActions span::after { content: none; }
+}
