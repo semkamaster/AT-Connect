@@ -10816,6 +10816,13 @@ module.exports.CreateWebServer = function (parent, db, args, certificates, doneF
         var minify = (domain.minify == true);
         if (req.query.minify == '1') { minify = true; } else if (req.query.minify == '0') { minify = false; }
         xargs.min = minify ? '-min' : '';
+        var buildId = 'dev';
+        try {
+            var candidateBuildId = obj.fs.readFileSync(obj.path.join(__dirname, 'atconnect-build.txt'), 'utf8').trim();
+            if (/^[a-f0-9]{7,40}$/i.test(candidateBuildId)) { buildId = candidateBuildId; }
+        } catch (ex) { }
+        xargs.buildid = buildId;
+        xargs.buildidshort = buildId.substring(0, 8);
         xargs.titlehtml = domain.titlehtml;
         xargs.title = (domain.title != null) ? domain.title : 'MeshCentral';
         if (

@@ -20,6 +20,7 @@ if [[ ! -f $release/.ready ]]; then
   [[ ! -e $release ]] || { echo "Incomplete release: $release; inspect it before retrying" >&2; exit 1; }
   mkdir -p "$release/meshcentral"
   git -C "$repo" archive "$sha" | tar -x -C "$release/meshcentral"
+  printf '%s\n' "$sha" > "$release/meshcentral/atconnect-build.txt"
   ln -s "$legacy/meshcentral-data" "$release/meshcentral-data"
   for name in meshcentral-files meshcentral-backups meshcentral-recordings; do
     mkdir -p "$legacy/$name"

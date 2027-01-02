@@ -16,6 +16,17 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+.at-build-version {
+  color: var(--at-muted);
+  font: 11px/1.3 system-ui, sans-serif;
+  letter-spacing: .02em;
+  opacity: .8;
+  white-space: nowrap;
+}
+
+body.at-ui #masthead .at-build-version { margin: 0 0 0 8px; }
+body.at-ui #footer .at-build-version { margin-right: 12px; }
+
 html body:not(.login) #container,
 html body:not(.login) #column_l,
 html body:not(.login) #xdevices,
@@ -2625,6 +2636,14 @@ body.at-agent-invite {
   overflow: auto !important;
   background: var(--at-sidebar) !important;
   color: var(--at-text);
+}
+body.at-agent-invite .at-invite-brand {
+  float: left;
+  color: var(--at-red);
+  font: 700 34px/1 system-ui, sans-serif;
+  letter-spacing: -.04em;
+  padding: 13px 0 0 18px;
+  text-shadow: none;
 }
 body.at-agent-invite #container {
   min-height: 100vh;
