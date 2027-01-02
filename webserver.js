@@ -10811,18 +10811,28 @@ module.exports.CreateWebServer = function (parent, db, args, certificates, doneF
         return jsTags;
     }
 
+    // git archive expands release.txt even with older copies of the deployment script.
+    const panelBuild = (function () {
+        const folder = obj.path.basename(obj.path.dirname(__dirname));
+        let id = /^[a-f0-9]{40}$/.test(folder) ? folder : '';
+        let pr;
+        try {
+            const lines = obj.fs.readFileSync(obj.path.join(__dirname, 'atconnect', 'release.txt'), 'utf8').split(/\r?\n/);
+            if (/^[a-f0-9]{40}$/.test(lines[0])) {
+                id = lines[0];
+                pr = (lines[1] || '').match(/\(#(\d+)\)$/) || (lines[1] || '').match(/^Merge pull request #(\d+) from /);
+            }
+        } catch (ex) { /* Source checkout without archive metadata. */ }
+        return { id: id, label: pr ? 'PR#' + pr[1] : (id ? id.slice(0, 8) : 'Локальная версия') };
+    })();
+
     // Return the correct render page arguments.
     function getRenderArgs(xargs, req, domain, page) {
         var minify = (domain.minify == true);
         if (req.query.minify == '1') { minify = true; } else if (req.query.minify == '0') { minify = false; }
         xargs.min = minify ? '-min' : '';
-        var buildId = 'dev';
-        try {
-            var candidateBuildId = obj.fs.readFileSync(obj.path.join(__dirname, 'atconnect-build.txt'), 'utf8').trim();
-            if (/^[a-f0-9]{7,40}$/i.test(candidateBuildId)) { buildId = candidateBuildId; }
-        } catch (ex) { }
-        xargs.buildid = buildId;
-        xargs.buildidshort = buildId.substring(0, 8);
+        xargs.buildid = panelBuild.id;
+        xargs.buildlabel = panelBuild.label;
         xargs.titlehtml = domain.titlehtml;
         xargs.title = (domain.title != null) ? domain.title : 'MeshCentral';
         if (
