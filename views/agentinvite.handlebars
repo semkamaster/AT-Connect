@@ -80,9 +80,20 @@
 
                 <div id="wintab64" class="tabcontent" style="background-color:white;color:black">
                     <h3>Microsoft&trade; Windows 64bit</h3>
-                    <p><a id="win64url">Download the software here</a>, run it and press "Install" or "Connect".</p>
-                    <div style="text-align:center">
-                        <a id="win64url2"><img class="winagent-img" src="images/atconnect-installer.png" alt="Окно установщика AT-connect" /></a>
+                    <div class="at-win-install">
+                        <div>
+                            <a id="win64url">Скачать AT-connect (.exe)</a>
+                            <p>Откройте скачанный файл и выберите режим доступа.</p>
+                            <p class="at-install-mode"><strong>Установить</strong> — постоянный удалённый доступ. Агент работает в фоне и после перезагрузки.</p>
+                            <p class="at-connect-mode"><strong>Подключиться</strong> — разовый сеанс до закрытия программы.</p>
+                        </div>
+                        <figure class="at-win-preview">
+                            <div class="at-win-caption">AT-connect</div>
+                            <div class="at-win-art">Установка AT-connect<img src="images/atconnect-logo.png" alt="" /></div>
+                            <span>Параметры подключения…</span>
+                            <div class="at-win-actions"><span class="at-install-mode">Установить</span><span class="at-connect-mode">Подключиться</span><span>Закрыть</span></div>
+                            <figcaption>Пример окна установщика</figcaption>
+                        </figure>
                     </div>
                     <p>Or paste the following command in PowerShell.</p>
                     <div id="winpsinstall64" style="font-family:courier,'courier new',monospace;margin-left:30px;word-break:break-all"></div>
@@ -93,10 +104,14 @@
 
                 <div id="wintab32" class="tabcontent" style="background-color:white;color:black">
                     <h3>Microsoft&trade; Windows 32bit</h3>
-                    <p><a id="win32url">Download the software here</a>, run it and press "Install" or "Connect".</p>
-                    <div style="text-align:center">
-                        <a id="win32url2"><img class="winagent-img" src="images/atconnect-installer.png" alt="Окно установщика AT-connect" /></a>
-                    </div>
+                    <div class="at-win-install">
+                        <div>
+                            <a id="win32url">Скачать AT-connect (.exe)</a>
+                            <p>Откройте скачанный файл и выберите режим доступа.</p>
+                            <p class="at-install-mode"><strong>Установить</strong> — постоянный удалённый доступ. Агент работает в фоне и после перезагрузки.</p>
+                            <p class="at-connect-mode"><strong>Подключиться</strong> — разовый сеанс до закрытия программы.</p>
+                        </div>
+                        </div>
                     <p>Or paste the following command in PowerShell.</p>
                     <div id="winpsinstall32" style="font-family:courier,'courier new',monospace;margin-left:30px;word-break:break-all"></div>
                     <label style="display:block;margin-left:30px;margin-top:4px"><input type="checkbox" id="winpsskipcert32" onchange="updateWinInstall(this.checked)" /> Skip certificate check (insecure)</label>
@@ -106,10 +121,14 @@
 
                 <div id="wintabarm64" class="tabcontent" style="background-color:white;color:black">
                     <h3>Microsoft&trade; Windows ARM 64bit</h3>
-                    <p><a id="winarm64url">Download the software here</a>, run it and press "Install" or "Connect".</p>
-                    <div style="text-align:center">
-                        <a id="winarm64url2"><img class="winagent-img" src="images/atconnect-installer.png" alt="Окно установщика AT-connect" /></a>
-                    </div>
+                    <div class="at-win-install">
+                        <div>
+                            <a id="winarm64url">Скачать AT-connect (.exe)</a>
+                            <p>Откройте скачанный файл и выберите режим доступа.</p>
+                            <p class="at-install-mode"><strong>Установить</strong> — постоянный удалённый доступ. Агент работает в фоне и после перезагрузки.</p>
+                            <p class="at-connect-mode"><strong>Подключиться</strong> — разовый сеанс до закрытия программы.</p>
+                        </div>
+                        </div>
                     <p>Or paste the following command in PowerShell.</p>
                     <div id="winpsinstallarm64" style="font-family:courier,'courier new',monospace;margin-left:30px;word-break:break-all"></div>
                     <label style="display:block;margin-left:30px;margin-top:4px"><input type="checkbox" id="winpsskipcertarm64" onchange="updateWinInstall(this.checked)" /> Skip certificate check (insecure)</label>
@@ -130,27 +149,48 @@
 
                 <div id="linuxbinarytab" class="tabcontent" style="background-color:white;color:black"></div>
 
+                <template id="at-mac-template">
+                    <figure class="at-win-preview at-mac-preview">
+                        <div class="at-win-caption">Установка AT-connect</div>
+                        <div class="at-mac-content">
+                            <strong>AT-connect</strong>
+                            <div>Группа устройств<br /><b class="at-mac-group"></b></div>
+                            <div>Агент будет работать в фоне и запускаться вместе с macOS. Администратор группы сможет удалённо управлять этим Mac и получать доступ к файлам.</div>
+                        </div>
+                        <div class="at-win-actions"><span>Продолжить</span></div>
+                        <figcaption>Пример окна установщика macOS</figcaption>
+                    </figure>
+                </template>
                 <div id="macostab64" class="tabcontent" style="background-color:white;color:black">
-                    <h3>Apple&trade; MacOS x86-64bit</h3>
-                    <p><a id="macos64url">Download the installer here</a>, right click on it or press "control" and click on the file. Then select "Open" and follow the instructions.</p>
-                    <div style="text-align:center">
-                        <a id="macos64url2"><img src="images/macosagent.png" /></a>
+                    <h3>macOS · Intel</h3>
+                    <div class="at-win-install at-mac-install">
+                        <div>
+                            <a id="macos64url">Скачать AT-connect (.zip)</a>
+                            <p>Распакуйте архив и откройте файл AT-connect.pkg.</p>
+                            <p>Сверьте название группы и следуйте подсказкам установщика macOS. Для установки нужны права администратора.</p>
+                        </div>
                     </div>
                 </div>
 
                 <div id="macostabarm64" class="tabcontent" style="background-color:white;color:black">
-                    <h3>Apple&trade; MacOS ARM 64bit</h3>
-                    <p><a id="macosarm64url">Download the installer here</a>, right click on it or press "control" and click on the file. Then select "Open" and follow the instructions.</p>
-                    <div style="text-align:center">
-                        <a id="macosarm64url2"><img src="images/macosagent.png" /></a>
+                    <h3>macOS · Apple Silicon</h3>
+                    <div class="at-win-install at-mac-install">
+                        <div>
+                            <a id="macosarm64url">Скачать AT-connect (.zip)</a>
+                            <p>Распакуйте архив и откройте файл AT-connect.pkg.</p>
+                            <p>Сверьте название группы и следуйте подсказкам установщика macOS. Для установки нужны права администратора.</p>
+                        </div>
                     </div>
                 </div>
 
                 <div id="macostab" class="tabcontent" style="background-color:white;color:black">
-                    <h3>Apple&trade; MacOS Universal</h3>
-                    <p><a id="macosurl">Download the installer here</a>, right click on it or press "control" and click on the file. Then select "Open" and follow the instructions.</p>
-                    <div style="text-align:center">
-                        <a id="macosurl2"><img src="images/macosagent.png" /></a>
+                    <h3>macOS · Universal</h3>
+                    <div class="at-win-install at-mac-install">
+                        <div>
+                            <a id="macosurl">Скачать AT-connect (.zip)</a>
+                            <p>Распакуйте архив и откройте файл AT-connect.pkg.</p>
+                            <p>Сверьте название группы и следуйте подсказкам установщика macOS. Для установки нужны права администратора.</p>
+                        </div>
                     </div>
                 </div>
 
@@ -238,6 +278,24 @@
                 document.title = "AT-connect";
             }
 
+            var mode = installFlags & 3;
+            if (mode == 3) {
+                document.querySelectorAll('.at-win-install').forEach(function (panel) {
+                    panel.querySelector('.at-install-mode').textContent = "Удалить — убрать агент с компьютера.";
+                    var action = panel.querySelector('.at-win-actions .at-install-mode');
+                    if (action) action.textContent = "Удалить";
+                    panel.querySelector('p').textContent = "Откройте скачанный файл для удаления агента.";
+                });
+            }
+            if (mode) {
+                var hiddenMode = mode == 1 ? '.at-install-mode' : '.at-connect-mode';
+                document.querySelectorAll(hiddenMode).forEach(function (element) { element.style.display = 'none'; });
+            }
+            document.querySelectorAll('.at-mac-install').forEach(function (panel) {
+                var preview = Q('at-mac-template').content.cloneNode(true);
+                preview.querySelector('.at-mac-group').textContent = groupName;
+                panel.appendChild(preview);
+            });
             // Setup visible tabs
             var tabcount = 0, tabselect = null;
             var tab1 = (showAgents == 0) || (showAgents & 1); //win64
@@ -275,7 +333,9 @@
             setup();
             var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
                 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-            openTab(null, tab11 && isIOS ? 'iostab' : tabselect);
+            if (tab11 && isIOS) { tabselect = 'iostab'; }
+            else if (tab8 && !isIOS && /Macintosh/.test(navigator.userAgent)) { tabselect = 'macostab'; }
+            openTab(null, tabselect);
         }
 
         function linuxBinarySetup() {
@@ -357,22 +417,19 @@
             if (urlargs.key != null) { loginkey = ('&key=' + urlargs.key); }
 
             // Windows 64bit Setup
-            var url = 'meshagents?id=4&meshid=' + meshid;
+            var url = 'meshagents?id=10007&meshid=' + meshid;
             if (installFlags != 0) { url += ('&installflags=' + installFlags); }
             Q('win64url').href = url;
-            Q('win64url2').href = url;
 
             // Windows 32bit Setup
             url = 'meshagents?id=3&meshid=' + meshid;
             if (installFlags != 0) { url += ('&installflags=' + installFlags); }
             Q('win32url').href = url;
-            Q('win32url2').href = url;
 
             // Windows ARM64bit Setup
             url = 'meshagents?id=43&meshid=' + meshid;
             if (installFlags != 0) { url += ('&installflags=' + installFlags); }
             Q('winarm64url').href = url;
-            Q('winarm64url2').href = url;
 
             // Windows PowerShell install command
             var winPortStr = (serverPort == ((serverHttps == 1) ? 443 : 80)) ? '' : (':' + serverPort);
@@ -382,17 +439,14 @@
             // MacOS Universal Setup
             url = 'meshosxagent?id=10005&meshid=' + meshid;
             Q('macosurl').href = url;
-            Q('macosurl2').href = url;
             
             // MacOS ARM 64 Setup
             url = 'meshosxagent?id=29&meshid=' + meshid;
             Q('macosarm64url').href = url;
-            Q('macosarm64url2').href = url;
 
             // MacOS x86-64 Setup
             url = 'meshosxagent?id=16&meshid=' + meshid;
             Q('macos64url').href = url;
-            Q('macos64url2').href = url;
 
             // Linux Setup
             if (serverHttps == 1) {

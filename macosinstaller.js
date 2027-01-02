@@ -369,9 +369,6 @@ async function createMacOSInstaller(opts) {
 
         if (opts.backgroundPath) {
             await fsp.copyFile(opts.backgroundPath, path.join(resourcesDir, 'background'));
-        } else {
-            const backgroundPath = path.join(__dirname, 'agents', 'macosinstallerbackground.png');
-            await fsp.copyFile(backgroundPath, path.join(resourcesDir, 'background'));
         }
 
         await chmodIfExists(path.join(installDir, opts.executableName), 0o755);
@@ -396,13 +393,25 @@ async function createMacOSInstaller(opts) {
             + '</pkg-info>\n';
         await fsp.writeFile(path.join(basePkg, 'PackageInfo'), packageInfo);
 
-        const welcome = 'Welcome to the MeshCentral agent for MacOS\n\nThis installer will install the mesh agent for "' + opts.meshName + '" and allow the administrator to remotely monitor and control this computer over the internet. For more information, go to https://meshcentral.com.\n\nThis software is provided under Apache 2.0 license.\n';
+        const welcome = `<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<style>
+body { font: 13px/1.45 -apple-system, Helvetica, sans-serif; margin: 10px; color: #262a31; background: #fff; }
+h1 { color: #ab3030; font-size: 22px; margin: 0 0 12px; }
+p { margin: 0 0 12px; }
+small { color: #656b76; }
+</style></head><body>
+<h1>${xmlEscape(opts.displayName)}</h1>
+<p>Группа устройств<br><strong>${xmlEscape(opts.meshName)}</strong></p>
+<p>Агент будет работать в фоне и запускаться вместе с macOS. Администратор группы сможет удалённо управлять этим Mac и получать доступ к файлам.</p>
+<p>Продолжайте установку, только если доверяете отправителю приглашения.</p>
+<small>MeshAgent · Apache License 2.0</small></body></html>`;
+        await fsp.writeFile(path.join(resourcesDir, 'welcome.html'), welcome);
         const distribution = '<?xml version="1.0" encoding="utf-8"?>\n'
             + '<installer-script minSpecVersion="1.000000">\n'
             + '    <title>' + xmlEscape(opts.displayName) + '</title>\n'
             + '    <options customize="always" allow-external-scripts="no" rootVolumeOnly="true"/>\n'
-            + '    <background file="background" alignment="topleft" scaling="tofit"/>\n'
-            + '    <welcome language="en-US" mime-type="text/plain"><![CDATA[' + welcome.split(']]>').join(']]]]><![CDATA[>') + ']]></welcome>\n'
+            + (opts.backgroundPath ? '    <background file="background" alignment="topleft" scaling="tofit"/>\n' : '')
+            + '    <welcome file="welcome.html" mime-type="text/html"/>\n'
             + '    <choices-outline>\n'
             + '        <line choice="choice65"/>\n'
             + '    </choices-outline>\n'
