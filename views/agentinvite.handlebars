@@ -111,14 +111,7 @@
                             <p class="at-install-mode"><strong>Установить</strong> — постоянный удалённый доступ. Агент работает в фоне и после перезагрузки.</p>
                             <p class="at-connect-mode"><strong>Подключиться</strong> — разовый сеанс до закрытия программы.</p>
                         </div>
-                        <figure class="at-win-preview">
-                            <div class="at-win-caption">AT-connect</div>
-                            <div class="at-win-art">Установка AT-connect<img src="images/atconnect-logo.png" alt="" /></div>
-                            <span>Параметры подключения…</span>
-                            <div class="at-win-actions"><span class="at-install-mode">Установить</span><span class="at-connect-mode">Подключиться</span><span>Закрыть</span></div>
-                            <figcaption>Пример окна установщика</figcaption>
-                        </figure>
-                    </div>
+                        </div>
                     <p>Or paste the following command in PowerShell.</p>
                     <div id="winpsinstall32" style="font-family:courier,'courier new',monospace;margin-left:30px;word-break:break-all"></div>
                     <label style="display:block;margin-left:30px;margin-top:4px"><input type="checkbox" id="winpsskipcert32" onchange="updateWinInstall(this.checked)" /> Skip certificate check (insecure)</label>
@@ -135,14 +128,7 @@
                             <p class="at-install-mode"><strong>Установить</strong> — постоянный удалённый доступ. Агент работает в фоне и после перезагрузки.</p>
                             <p class="at-connect-mode"><strong>Подключиться</strong> — разовый сеанс до закрытия программы.</p>
                         </div>
-                        <figure class="at-win-preview">
-                            <div class="at-win-caption">AT-connect</div>
-                            <div class="at-win-art">Установка AT-connect<img src="images/atconnect-logo.png" alt="" /></div>
-                            <span>Параметры подключения…</span>
-                            <div class="at-win-actions"><span class="at-install-mode">Установить</span><span class="at-connect-mode">Подключиться</span><span>Закрыть</span></div>
-                            <figcaption>Пример окна установщика</figcaption>
-                        </figure>
-                    </div>
+                        </div>
                     <p>Or paste the following command in PowerShell.</p>
                     <div id="winpsinstallarm64" style="font-family:courier,'courier new',monospace;margin-left:30px;word-break:break-all"></div>
                     <label style="display:block;margin-left:30px;margin-top:4px"><input type="checkbox" id="winpsskipcertarm64" onchange="updateWinInstall(this.checked)" /> Skip certificate check (insecure)</label>
@@ -275,7 +261,8 @@
             if (mode == 3) {
                 document.querySelectorAll('.at-win-install').forEach(function (panel) {
                     panel.querySelector('.at-install-mode').textContent = "Удалить — убрать агент с компьютера.";
-                    panel.querySelector('.at-win-actions .at-install-mode').textContent = "Удалить";
+                    var action = panel.querySelector('.at-win-actions .at-install-mode');
+                    if (action) action.textContent = "Удалить";
                     panel.querySelector('p').textContent = "Откройте скачанный файл для удаления агента.";
                 });
             }
@@ -402,7 +389,7 @@
             if (urlargs.key != null) { loginkey = ('&key=' + urlargs.key); }
 
             // Windows 64bit Setup
-            var url = 'meshagents?id=4&meshid=' + meshid;
+            var url = 'meshagents?id=10007&meshid=' + meshid;
             if (installFlags != 0) { url += ('&installflags=' + installFlags); }
             Q('win64url').href = url;
 
