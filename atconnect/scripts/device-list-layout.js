@@ -26,9 +26,16 @@
       const id = groupId(header);
       const color = id && window.meshes?.[id]?.barcolor;
       if (typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) {
-        header.style.setProperty('--at-group-bar-color', color);
-      } else {
-        header.style.removeProperty('--at-group-bar-color');
+        const [r, g, b] = color.slice(1).match(/../g).map(hex => parseInt(hex, 16) / 255)
+          .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+        const light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179;
+        header.style.setProperty('background', color, 'important');
+        header.style.setProperty('--at-group-ink', light ? '#000' : '#fff');
+        header.classList.add('at-colored-group');
+      } else if (header.classList.contains('at-colored-group')) {
+        header.style.removeProperty('background');
+        header.style.removeProperty('--at-group-ink');
+        header.classList.remove('at-colored-group');
       }
       const body = header.nextElementSibling;
       if (body && /^DevxCol\d+$/.test(body.id)) body.classList.add('at-group-cards');

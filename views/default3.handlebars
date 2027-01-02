@@ -336,7 +336,7 @@
                     </div>
                     <span id="idleTimeoutNotify" class="idle-timeout-notify"></span>
                 </div>
-                <div class="at-build-version" title="GitHub commit: {{{buildid}}}">Сборка {{{buildidshort}}}</div>
+                <div class="at-build-version" title="GitHub commit: {{{buildid}}}">{{{buildlabel}}}</div>
             </div>
         </div>
         <div class="sidebar flex-column" id="page_leftbar">
@@ -961,7 +961,7 @@
             <div id=p10 style="display:none">
                 <div id=p10title class="d-flex align-items-center">
                     <div id="p10BackButton" class="pe-2">
-                        <i class="fa-solid fa-square-caret-left fa-2xl" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                        <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                     </div>
                     <div class='fs-4 fw-bold'><i class="fa-solid fa-circle-info fa-sm me-2 text-secondary"></i>General<span id=p10deviceName></span></div>
                 </div>
@@ -1008,7 +1008,7 @@
             <div id=p9 style="display:none">
                 <div id="p9title" class="d-flex align-items-center">
                     <div id="p9BackButton" class="pe-2">
-                        <i class="fa-solid fa-square-caret-left fa-2xl" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                        <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                     </div>
                     <div class='fs-4 fw-bold'><i class="fa-solid fa-key fa-sm me-2 text-secondary"></i>Registry<span id=p9deviceName></span></div>
                 </div>
@@ -1083,7 +1083,7 @@
                 </svg>
                 <div id="p11title" class="d-flex align-items-center">
                     <div id="p11BackButton" class="pe-2">
-                        <i class="fa-solid fa-2xl fa-square-caret-left" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                        <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                     </div>
                     <div class='fs-4 fw-bold'><i class="fa-solid fa-display fa-sm me-2 text-secondary"></i>Desktop<span id=p11deviceName></span></div>
                     <div id="p11KeyboardLights" style="font-size:x-small;color:black" class="ms-auto pe-2">
@@ -1318,7 +1318,7 @@
             <div id=p12 style="display:none">
                 <div id="p12title" class="d-flex align-items-center">
                     <div id="p12BackButton" class="pe-2">
-                        <i class="fa-solid fa-square-caret-left fa-2xl" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                        <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                     </div>
                     <div class='fs-4 fw-bold'><i class="fa-solid fa-terminal fa-sm me-2 text-secondary"></i>Terminal<span id=p12deviceName></span></div>
                     <div id="devListToolbarViewIcons2" class="ms-auto">
@@ -1460,7 +1460,7 @@
             <div id=p13 style="display:none">
                 <div id="p13title" class="d-flex align-items-center">
                     <div id="p13BackButton" class="pe-2">
-                        <i class="fa-solid fa-square-caret-left fa-2xl" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                        <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                     </div>
                     <div class='fs-4 fw-bold'><i class="fa-solid fa-folder-open fa-sm me-2 text-secondary"></i>Files<span id=p13deviceName></span></div>
                 </div>
@@ -1583,7 +1583,7 @@
             <div id=p14 style="display:none">
                 <div id="p14title" class="d-flex align-items-center">
                     <div id="p14BackButton" class="pe-2">
-                        <i class="fa-solid fa-square-caret-left fa-2xl" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                        <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                     </div>
                     <div class='fs-4 fw-bold'><span id=p14deviceNamePrefix>Intel&reg; AMT</span><span id=p14deviceName></span></div>
                     <div id="devListToolbarViewIcons" class="ms-auto">
@@ -1595,7 +1595,7 @@
             <div id=p15 style="display:none">
                 <div id="p15title" class="d-flex align-items-center">
                     <div id="p15BackButton" class="pe-2">
-                        <i class="fa-solid fa-square-caret-left fa-2xl" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                        <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                     </div>
                     <div class='fs-4 fw-bold'>Console<span id=p15deviceName></span></div>
                 </div>
@@ -1649,7 +1649,7 @@
             <div id=p16 style="display:none">
                 <div id="p16title" class="d-flex align-items-center">
                     <div id="p16BackButton" class="pe-2">
-                        <i class="fa-solid fa-square-caret-left fa-2xl" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                        <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                     </div>
                     <div class='fs-4 fw-bold'><i class="fa-solid fa-calendar fa-sm me-2 text-secondary"></i>Events<span id=p16deviceName></span></div>
                 </div>
@@ -1686,7 +1686,7 @@
             <div id=p17 style="display:none;">
                 <div id="p17title" class="d-flex align-items-center">
                     <div id="p17BackButton" class="pe-2">
-                        <i class="fa-solid fa-square-caret-left fa-2xl" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                        <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                     </div>
                     <div class='fs-4 fw-bold'><i class="fa-solid fa-list fa-sm me-2 text-secondary"></i>Details<span id=p17deviceName></span></div>
                     <div id="devListToolbarViewIcons3" class="ms-auto">
@@ -1719,7 +1719,7 @@
             <div id=p18 style="display:none">
                 <div id="p18title" class="d-flex align-items-center">
                     <div id="p18BackButton" class="pe-2">
-                        <i class="fa-solid fa-square-caret-left fa-2xl" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                        <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                     </div>
                     <div class='fs-4 fw-bold'><i class="fa-solid fa-cubes fa-sm me-2 text-secondary"></i>Software<span id=p18deviceName></span></div>
                     <div id="devListToolbarViewIcons2" class="ms-auto">
@@ -1746,7 +1746,7 @@
             <div id=p19 style="display:none">
                 <div id="p19title" class="d-flex align-items-center">
                     <div id="p19BackButton" class="pe-2">
-                        <i class="fa-solid fa-square-caret-left fa-2xl" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                        <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                     </div>
                     <div class='fs-4 fw-bold'>Plugins<span id=p19deviceName></span></div>
                 </div>
@@ -1757,7 +1757,7 @@
                 <div id=p20main class="at-device-group-main" style="overflow-y:auto">
                     <div id=p20title class="at-device-group-page-title d-flex align-items-center">
                         <div id="p20BackButton" class="pe-2">
-                            <i class="fa-solid fa-square-caret-left fa-2xl" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                            <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                         </div>
                         <div class='fs-4 fw-bold'>General<span id=p20meshName></span></div>
                     </div>
@@ -1773,7 +1773,7 @@
             <div id=p21 style="display:none">
                 <div id=p21title class="d-flex align-items-center">
                     <div id="p21BackButton" class="pe-2">
-                        <i class="fa-solid fa-square-caret-left fa-2xl" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                        <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                     </div>
                     <div class='fs-4 fw-bold'>Summary - <span id=p21meshName></span></div>
                 </div>
@@ -1804,7 +1804,7 @@
             <div id=p30 style="display:none">
                 <div id=p30title class="d-flex align-items-center">
                     <div id="p30BackButton" class="pe-2">
-                        <i class="fa-solid fa-square-caret-left fa-2xl" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                        <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                     </div>
                     <div class='fs-4 fw-bold'>General<span id=p30userName></span></div>
                 </div>
@@ -1837,7 +1837,7 @@
             <div id=p31 style="display:none">
                 <div id=p31title class="d-flex align-items-center">
                     <div id="p31BackButton" class="pe-2">
-                        <i class="fa-solid fa-square-caret-left fa-2xl" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                        <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                     </div>
                     <div class='fs-4 fw-bold'>Events<span id=p31userName></span></div>
                 </div>
@@ -1965,10 +1965,7 @@
             </div>
             <div id=p43 style="display:none">
                 <div id="p43BackButton">
-                    <div class="backButton" tabindex=0 onmouseup=go(42) title="Back"
-                        onkeypress="if (event.key == 'Enter') go(42)">
-                        <div class="backButtonEx"></div>
-                    </div>
+                    <button type="button" class="at-back" onclick="go(42)" title="Back" aria-label="Назад">←</button>
                 </div>
                 <h1>My Server Plugins - <span id="p43title"></span></h1>
                 <iframe id="p43iframe" frameBorder=0
@@ -1995,7 +1992,7 @@
             <div id=p51 style="display:none">
                 <div id=p51title class="d-flex align-items-center">
                     <div id="p51BackButton" class="pe-2">
-                        <i class="fa-solid fa-square-caret-left fa-2xl" role="button" tabindex=0 onclick=goBack() title="Back" onkeypress="if (event.key == 'Enter') goBack()"></i>
+                        <button type="button" class="at-back" onclick="goBack()" title="Back" aria-label="Назад">←</button>
                     </div>
                     <div class='fs-4 fw-bold'>User Group - <span id=p51groupName></span></div>
                 </div>
@@ -4507,7 +4504,7 @@
 
                                 // This is a new mesh for us
                                 if (add) {
-                                    meshes[message.event.meshid] = { _id: message.event.meshid, name: message.event.name, mtype: message.event.mtype, desc: message.event.desc, links: message.event.links, amt: message.event.amt, invite: message.event.invite, expireDevs: message.event.expireDevs, relayid: message.event.relayid };
+                                    meshes[message.event.meshid] = { _id: message.event.meshid, name: message.event.name, mtype: message.event.mtype, desc: message.event.desc, barcolor: message.event.barcolor, links: message.event.links, amt: message.event.amt, invite: message.event.invite, expireDevs: message.event.expireDevs, relayid: message.event.relayid };
                                     meshserver.send({ action: 'nodes', skip: (devicePagingState == null) ? 0 : devicePagingState.skip }); // Request a refresh of all nodes (TODO: We could optimize this to only request nodes for the new mesh).
                                 }
                             } else {

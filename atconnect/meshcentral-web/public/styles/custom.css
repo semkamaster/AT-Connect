@@ -971,8 +971,8 @@ body.at-ui #at-move-group-status { color: var(--at-muted); font-size: 13px; }
     padding: 10px 16px !important;
     width: 100% !important;
     min-height: 48px;
-    background: color-mix(in srgb, var(--at-group-bar-color, var(--at-header)) 52%, var(--at-header)) !important;
-    border: 1px solid color-mix(in srgb, var(--at-group-bar-color, var(--at-line)) 64%, var(--at-line));
+    background: var(--at-header) !important;
+    border: 1px solid var(--at-line);
     border-radius: 10px 10px 0 0;
   }
   .at-grouped-devices .at-group-heading > .at-device-group-title {
@@ -1024,8 +1024,8 @@ body.at-ui #at-move-group-status { color: var(--at-muted); font-size: 13px; }
     gap: 10px;
     padding: 10px 16px !important;
     min-height: 48px;
-    background: color-mix(in srgb, var(--at-group-bar-color, var(--at-header)) 52%, var(--at-header)) !important;
-    border: 1px solid color-mix(in srgb, var(--at-group-bar-color, var(--at-line)) 64%, var(--at-line));
+    background: var(--at-header) !important;
+    border: 1px solid var(--at-line);
     border-radius: 10px;
   }
   .at-grouped-devices [name="xxdevice1"] {
@@ -2427,34 +2427,16 @@ body.at-ui :is(#p3.at-events-ready #p3events,#p4.at-users-ready #p3users) {
 #p3.at-events-ready .at-event-entry > td:nth-child(3) { width: auto !important; }
 
 /* Device group detail page: clear hierarchy, compact actions, and readable tables. */
-body.at-ui #column_l [id$="BackButton"] > i.fa-square-caret-left,
-body.at-ui #column_l [id$="BackButton"] .backButton {
-  box-sizing: border-box;
-  display: inline-flex !important;
-  width: 36px;
-  height: 36px;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 1px solid var(--at-line);
-  border-radius: 7px;
-  background: var(--at-header);
-  color: #E67979;
-  font-size: 15px !important;
-  line-height: 1;
-  cursor: pointer;
+body.at-ui #column_l [id$="BackButton"] .at-back { padding: 0; }
+body.at-ui .at-back:focus-visible { outline: 2px solid #E67979; outline-offset: 2px; }
+body.at-ui #xdevices .DevSt.at-colored-group .at-device-group-title,
+body.at-ui #xdevices .DevSt.at-colored-group .at-device-group-title > * {
+  color: var(--at-group-ink) !important;
 }
-body.at-ui #column_l [id$="BackButton"] > i.fa-square-caret-left::before { content: "\f060"; }
-body.at-ui #column_l [id$="BackButton"] .backButtonEx { display: none; }
-body.at-ui #column_l [id$="BackButton"] .backButton::before {
-  content: "\f060";
-  font-family: "Font Awesome 6 Free";
-  font-weight: 900;
+body.at-ui #xdevices .DevSt.at-colored-group .at-mesh-action-button {
+  background: #292327 !important;
+  color: #ffadad !important;
 }
-body.at-ui #column_l [id$="BackButton"] > i.fa-square-caret-left:hover,
-body.at-ui #column_l [id$="BackButton"] .backButton:hover { background: var(--at-workspace); border-color: #E67979; }
-body.at-ui #column_l [id$="BackButton"] > i.fa-square-caret-left:focus-visible,
-body.at-ui #column_l [id$="BackButton"] .backButton:focus-visible { outline: 2px solid #E67979; outline-offset: 2px; }
 body.at-ui #p20main.at-device-group-main {
   box-sizing: border-box;
   padding: 18px clamp(14px, 2vw, 30px) 32px;
