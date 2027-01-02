@@ -410,8 +410,6 @@
                             <tr>
                                 <td tabindex=0 id=MeshGeneral class="topbar_td style3x" onmouseup=go(20,event)
                                     onkeypress="if (event.key == 'Enter') go(20)">General</td>
-                                <td tabindex=0 id=MeshSummary class="topbar_td style3x" onmouseup=go(21,event)
-                                    onkeypress="if (event.key == 'Enter') go(21)">Summary</td>
                                 <td class="topbar_td_end style3">&nbsp;</td>
                             </tr>
                         </table>
@@ -1765,12 +1763,6 @@
                     <div class="at-device-group-overview d-flex">
                         <div class="at-device-group-details flex-grow-1">
                             <div id=p20info3></div>
-                        </div>
-                        <div class="at-device-group-picture">
-                            <picture id=MainMeshImage>
-                                <source type="image/webp" width=200 height=200 srcset="images/webp/mesh-256.webp" />
-                                <img alt="" width=200 height=200 src=images/mesh-256.png />
-                            </picture>
                         </div>
                     </div>
                     <p id=p20info></p>
@@ -9399,7 +9391,7 @@
                 var amtAccess = ((meshrights == 0xFFFFFFFF) || ((meshrights & 2048) == 0));
 
                 // Show bottom buttons
-                x = '<div class="p10html3right">';
+                x = '<div class="p10html3right at-device-record-actions">';
                 if (((meshrights & 1) != 0) && (node.mtype != 4)) { // MESHRIGHT_EDITMESH
                     // TODO: Show change group only if there is another mesh of the same type.
                     x += '&nbsp;<a href=# onclick=p10showChangeGroupDialog(["' + node._id + '"]) title="' + "Move this device to a different device group" + '">' + "Change Group" + '</a>';
@@ -9407,7 +9399,7 @@
                 if ((meshrights & 0x8000) != 0) { // MESHRIGHT_UNINSTALL
                     x += '&nbsp;<a href=# onclick=p10showDeleteNodeDialog("' + node._id + '") title="' + "Remove this device" + '">' + "Delete Device" + '</a>';
                 }
-                x += '</div><div class="p10html3left">';
+                x += '</div><section class="at-device-toolbox"><div class="at-device-toolbox-title">Дополнительные инструменты и подключения</div><div class="p10html3left at-device-tool-links">';
                 if ((node.agent) && (node.mtype != 3) && ((meshrights & 1048576) != 0)) x += '<a href=# onclick=p10showNodeNetInfoDialog("' + node._id + '") title="' + "Show device network interface information" + '">' + "Interfaces" + '</a>&nbsp;';
                 if ((features & 0x00008000) && (xxmap != null)) x += '<a href=# onclick=p10showNodeLocationDialog("' + node._id + '") title="' + "Show device locations information" + '">' + "Location" + '</a>&nbsp;';
                 if ((node.agent == null) || (((node.agent.id != 14 && node.agent.id != 46)) && (node.agent.id != 34))) {
@@ -9473,7 +9465,7 @@
                     // MQTT options
                     if ((meshrights == 0xFFFFFFFF) && (features & 0x00400000)) { x += '<a href=# onclick=p10showMqttLoginDialog("' + node._id + '") title="' + "Get MQTT login credentials for this device." + '">' + "MQTT Login" + '</a>&nbsp;'; }
                 }
-                x += '</div><br>'
+                x += '</div></section><br>'
 
                 if (node.mtype == 3) {
                     // If this is a local device, there is no power timeline so display the links below the user rights.
@@ -17839,7 +17831,6 @@
             if (mname.length == 0) { mname = '<i>' + "None" + '</i>'; }
             if ((meshrights & 1) != 0) { mname = '<span role=button tabindex=0 title="' + "Click here to edit the device group name" + '" onclick=p20editmesh(1) onkeyup="if (event.key == \'Enter\') p20editmesh(1)">' + mname + ' <i class="fa-solid fa-pencil fa-2xs"></i></span>'; }
             QH('p20meshName', mname);
-            QV('MeshSummary', (currentMesh.mtype != 4));
 
             var meshtype = format("Unknown #{0}", currentMesh.mtype);
             if (currentMesh.mtype == 1) meshtype = "Intel&reg; AMT only, no agent";
@@ -17975,7 +17966,7 @@
             x = '<div class="at-device-group-actions">';
 
             // Display device group note support
-            if (meshrights & 1) { x += '<div class="row py-1"><div class="col"><input type=button class="btn btn-primary btn-sm mb-1" value=' + "Notes" + ' title="' + "View notes about this device group" + '" onclick=showNotes(false,"' + encodeURIComponentEx(currentMesh._id) + '") /></div></div>'; }
+            if (meshrights & 1) { x += '<button type=button class="btn btn-primary btn-sm" title="' + "View notes about this device group" + '" onclick=showNotes(false,"' + encodeURIComponentEx(currentMesh._id) + '")><i class="fa-solid fa-note-sticky"></i> ' + "Notes" + '</button>'; }
             if (meshrights & 2) {
                 x += '<button class="btn btn-primary btn-sm me-2 mb-1" onclick="return p20showAddMeshUserDialog()"><i class="fa-solid fa-circle-plus"></i> ' + "Add Users" + '</button>';
                 if (usergroups != null) {
@@ -18011,6 +18002,9 @@
             if (currentMesh.amt && (currentMesh.amt.type > 2) && ((userinfo.siteadmin == 0xFFFFFFFF) || ((userinfo.siteadmin & 4096) == 0))) { // ACM activation or Full Automatic
                 x += '<button class="btn btn-primary btn-sm me-2 mb-1" title="' + "Switch Intel AMT to Admin Control Mode (ACM)." + '" onclick=\'return showAmtAcmSetup()\'><i class="fa-solid fa-circle-arrow-down"></i> ' + "ACM" + '</button>';
             }
+            if (meshrights == 0xFFFFFFFF) {
+                x += '<button type=button class="btn btn-outline-danger btn-sm at-device-group-delete" title="' + "Delete Group" + '" onclick="return p20showDeleteMeshDialog()"><i class="fa-solid fa-trash"></i> ' + "Delete Group" + '</button>';
+            }
 
             x += '</div><table class="table table-hover table-striped at-device-group-table" cellpadding=2 cellspacing=0><tbody><tr><th scope=col>' + "User Authorizations" + '</th><th scope=col></th></tr>';
 
@@ -18038,7 +18032,7 @@
                 var username = EscapeHtml(decodeURIComponent(sortedusers[i].name));
                 if ((usergroups != null) && sortedusers[i].id.startsWith('ugrp/')) { username = '<a tabindex=0 href=# onclick=\'gotoUserGroup("' + encodeURIComponentEx(sortedusers[i].id) + '");haltEvent(event);\'>' + username + '</a>'; }
                 if ((users != null) && sortedusers[i].id.startsWith('user/')) { username = '<a tabindex=0 href=# onclick=\'gotoUser("' + encodeURIComponentEx(sortedusers[i].id) + '");haltEvent(event);\'>' + username + '</a>'; }
-                x += '<tr style=' + (((count % 2) == 0) ? ';background-color:#DDD' : '') + '><td style=width:30%><div><i title="' + "User" + '" class="fa-solid fa-fw ' + icon + '"></i>&nbsp;' + username + '<div></div></div></td><td style=width:70%><div style=float:right>' + trash + '</div><div>' + rights + '</div></td></tr>';
+                x += '<tr class="at-device-group-user-row"><td style=width:30%><div><i title="' + "User" + '" class="fa-solid fa-fw ' + icon + '"></i>&nbsp;' + username + '<div></div></div></td><td style=width:70%><div style=float:right>' + trash + '</div><div>' + rights + '</div></td></tr>';
                 ++count;
             }
 
@@ -18107,11 +18101,6 @@
             }
             if (count == 0) { y += '<tr><td colspan="2"><i>' + "None" + '</i></td></tr>'; }
             y += '</tbody></table>';
-
-            // If we are full administrator on this mesh, allow deletion of the mesh
-            if (meshrights == 0xFFFFFFFF) {
-                y += '<div style=font-size:small;text-align:right><span><a href=# onclick=p20showDeleteMeshDialog() style=cursor:pointer>' + "Delete Group" + '</a></span></div>';
-            }
 
             QH('p20info', x);
             QH('p20info2', y);
