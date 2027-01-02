@@ -5595,7 +5595,7 @@
                                 r += '<i role="button" cmenu=expandAllContextMenu onclick=toggleCollapseGroup("' + deviceHeaderId + '","' + node.meshid + '",' + view + ') class="fa-fw fa-solid ' + ((collapsed === true) ? 'fa-chevron-right' : 'fa-chevron-down') + '" id="DevxColImg' + deviceHeaderId + '"></i>';
                             }
                             if (meshes[node.meshid]) {
-                                r += '<span id=MxMESH cmenu=meshContextMenu tabindex=0 style=cursor:pointer onclick=gotoMesh("' + node.meshid + '") onkeypress="if (event.key==\'Enter\') gotoMesh(\'' + node.meshid + '\')">' + EscapeHtml(meshes[node.meshid].name) + '</span></span>';
+                                r += '<span id=MxMESH data-meshid="' + EscapeHtml(node.meshid) + '" cmenu=meshContextMenu tabindex=0 style=cursor:pointer onclick=gotoMesh("' + node.meshid + '") onkeypress="if (event.key==\'Enter\') gotoMesh(\'' + node.meshid + '\')">' + EscapeHtml(meshes[node.meshid].name) + '</span></span>';
                                 r += '<span class="at-device-group-meta"><span id=DevxHeader' + deviceHeaderId + ' class=devHeaderx></span>' + extra + getMeshActions(mesh2, meshrights) + '</span></div>';
                                 current = node.meshid;
                             } else {
@@ -5736,7 +5736,7 @@
                             deviceHeaderId2++;
                             var collapsed = CollapsedGroups[mesh._id];
                             r += '<span class="at-device-group-title"><i role="button" cmenu=expandAllContextMenu onclick=toggleCollapseGroup("' + deviceHeaderId2 + '","' + mesh._id + '") class="fa-fw fa-solid ' + ((collapsed === true) ? 'fa-chevron-right' : 'fa-chevron-down') + '" id="DevxColImg' + deviceHeaderId2 + '"></i>'; // Collapse action
-                            r += '<span id=MxMESH style=cursor:pointer onclick=gotoMesh("' + mesh._id + '")>' + EscapeHtml(mesh.name) + '</span></span>';
+                            r += '<span id=MxMESH data-meshid="' + EscapeHtml(mesh._id) + '" style=cursor:pointer onclick=gotoMesh("' + mesh._id + '")>' + EscapeHtml(mesh.name) + '</span></span>';
                             r += '<span class="at-device-group-meta">' + getMeshActions(mesh, meshrights) + '</span></td></tr><tr>';
                             if (mesh.mtype == 1) {
                                 r += '<td><div style=padding:10px><i>' + "No Intel&reg; AMT devices in this device group";
