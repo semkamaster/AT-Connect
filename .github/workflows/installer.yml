@@ -1,0 +1,30 @@
+name: AT-connect Windows installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/installer-controls, master]
+    paths: ['atconnect/installer/**', '.github/workflows/installer.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Ylianst/MeshAgent
+          ref: 0e6b4f7fea6c88ad1978206550d202a7f33741c5
+          path: upstream
+          persist-credentials: false
+      - uses: microsoft/setup-msbuild@v2
+      - run: node atconnect/installer/style.js upstream
+      - working-directory: upstream
+        run: msbuild MeshAgent-2022.sln /p:Configuration=Release /p:Platform=x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AT-connect-Windows-x64
+          path: upstream/Release/MeshService64.exe
+          if-no-files-found: error
