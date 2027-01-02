@@ -13,7 +13,7 @@
     <script type="text/javascript" src="scripts/common-0.0.1{{min}}.js"></script>
     <script type="text/javascript" src="scripts/qrcode.min.js"></script>
     {{{customJSTags}}}
-    <title>Agent Installation</title>
+    <title>AT-connect — установка агента</title>
     <style>
         .tab {
             overflow: hidden;
@@ -51,7 +51,7 @@
     <div id="container">
         <!-- Begin Masthead -->
         <div id="masthead" class="noselect AgentInviteMasthead">
-            <div style="float:left;text-shadow: 1px 1px 2px #000">{{{titlehtml}}}</div>
+            <div class="at-invite-brand">AT-connect</div>
             <div style="float:left; height: 66px; color:#c8c8c8; padding-left:14px; padding-top:7px">
                 <strong><font style="font-size:46px; font-family: Arial, Helvetica, sans-serif;text-shadow: 1px 1px 2px #000">{{{title1}}}</font></strong>
             </div>
@@ -63,17 +63,7 @@
         <div id="page_leftbar">
             <div style="height:16px"></div>
         </div>
-        <div id=topbar class="noselect style3" style="height:24px;position:relative">
-            <div id=uiMenuButton title="User interface selection" onclick="showUserInterfaceSelectMenu()">
-                &diams;
-                <div id=uiMenu style="display:none">
-                    <div id=uiViewButton1 class=uiSelector onclick=userInterfaceSelectMenu(1) title="Left bar interface"><div class="uiSelector1"></div></div>
-                    <div id=uiViewButton2 class=uiSelector onclick=userInterfaceSelectMenu(2) title="Top bar interface"><div class="uiSelector2"></div></div>
-                    <div id=uiViewButton3 class=uiSelector onclick=userInterfaceSelectMenu(3) title="Fixed width interface"><div class="uiSelector3"></div></div>
-                    <div id=uiViewButton4 class=uiSelector onclick=toggleNightMode() title="Toggle night mode"><div class="uiSelector4"></div></div>
-                </div>
-            </div>
-        </div>
+        <div id=topbar class="noselect style3" style="height:24px;position:relative"></div>
         <div id="column_l" style="overflow-y:auto">
             <div class="at-invite-eyebrow">Приглашение в группу</div>
             <h1><span id="groupname">Remote Agent Installation</span></h1>
@@ -92,14 +82,13 @@
                     <button id="tmacostab" class="tablinks" onclick="openTab(event, 'macostab')">macOS (Universal)</button>
                     <button id="tandrotab" class="tablinks" onclick="openTab(event, 'androtab')">Android</button>
                     <button id="tiostab" class="tablinks" onclick="openTab(event, 'iostab')">iPhone / iPad</button>
-                    <button id="tassistab" class="tablinks" onclick="openTab(event, 'assistab')">Assistant</button>
                 </div>
 
                 <div id="wintab64" class="tabcontent" style="background-color:white;color:black">
                     <h3>Microsoft&trade; Windows 64bit</h3>
                     <p><a id="win64url">Download the software here</a>, run it and press "Install" or "Connect".</p>
                     <div style="text-align:center">
-                        <a id="win64url2"><img class="winagent-img" src="images/winagent.png" /></a>
+                        <a id="win64url2"><img class="winagent-img" src="images/atconnect-installer.png" alt="Окно установщика AT-connect" /></a>
                     </div>
                     <p>Or paste the following command in PowerShell.</p>
                     <div id="winpsinstall64" style="font-family:courier,'courier new',monospace;margin-left:30px;word-break:break-all"></div>
@@ -112,7 +101,7 @@
                     <h3>Microsoft&trade; Windows 32bit</h3>
                     <p><a id="win32url">Download the software here</a>, run it and press "Install" or "Connect".</p>
                     <div style="text-align:center">
-                        <a id="win32url2"><img class="winagent-img" src="images/winagent.png" /></a>
+                        <a id="win32url2"><img class="winagent-img" src="images/atconnect-installer.png" alt="Окно установщика AT-connect" /></a>
                     </div>
                     <p>Or paste the following command in PowerShell.</p>
                     <div id="winpsinstall32" style="font-family:courier,'courier new',monospace;margin-left:30px;word-break:break-all"></div>
@@ -125,7 +114,7 @@
                     <h3>Microsoft&trade; Windows ARM 64bit</h3>
                     <p><a id="winarm64url">Download the software here</a>, run it and press "Install" or "Connect".</p>
                     <div style="text-align:center">
-                        <a id="winarm64url2"><img class="winagent-img" src="images/winagent.png" /></a>
+                        <a id="winarm64url2"><img class="winagent-img" src="images/atconnect-installer.png" alt="Окно установщика AT-connect" /></a>
                     </div>
                     <p>Or paste the following command in PowerShell.</p>
                     <div id="winpsinstallarm64" style="font-family:courier,'courier new',monospace;margin-left:30px;word-break:break-all"></div>
@@ -205,17 +194,6 @@
                     <div id="ios_qrimage" style="width:180px;height:180px"></div>
                 </div>
 
-                <div id="assistab" class="tabcontent" style="background-color:white;color:black">
-                    <h3>Assistant</h3>
-                    <div style="min-height:220px">
-                        <img src="images/assistant-200.png" srcset="images/assistant-400.png 2x" style="float:right;margin-left:8px" width="148" height="200" />
-                        <p>Assistant is a Windows system tray tool that can be used when help is needed. This is not an agent that runs in the background of the managed computer, instead, it's a tool that connects to the server only when requested.</p>
-                        <p>
-                            <a id="assisturl" rel="noreferrer noopener" target=_blank>Download Assistant for Windows</a>
-                        </p>
-                    </div>
-                    <br style="clear:both" />
-                </div>
             </div>
         </div>
         <div id="footer">
@@ -243,7 +221,7 @@
         var serverHttps = '{{{serverhttps}}}';
         var serverNoProxy = '{{{servernoproxy}}}';
         var installFlags = '{{{installflags}}}';
-        var showAgents = parseInt('{{{showagents}}}'); // 0 = Show all agents, 1 = Windows only, 2 = Linux only, 4 = MacOS only, 8 = Assistant only, 16 = Android, 32 = iOS
+        var showAgents = parseInt('{{{showagents}}}'); // 0 = Show all agents, 1 = Windows only, 2 = Linux only, 4 = MacOS only, 16 = Android, 32 = iOS
         var magenturl = '{{{magenturl}}}';
         var groupName = decodeURIComponent('{{{meshname}}}');
         var urlargs = parseUriArgs();
@@ -274,9 +252,9 @@
 
             if (groupName != '') {
                 QH('groupname', format("Remote Agent Installation for {0}", escapeHtml(groupName)));
-                document.title = format("{0} - Agent Installation", groupName);
+                document.title = format("{0} - AT-connect", groupName);
             } else {
-                document.title = "Agent Installation";
+                document.title = "AT-connect";
             }
 
             // Setup visible tabs
@@ -290,10 +268,8 @@
             var tab7 = (showAgents == 0) || (showAgents & 4); //macosarm64
             var tab8 = (showAgents == 0) || (showAgents & 4); //macos
             var tab9 = (showAgents == 0) || (showAgents & 16); //android
-            var tab10 = (showAgents == 0) || (showAgents & 8); //assistant
             var tab11 = (showAgents == 0) || (showAgents & 32); //ios
             if (tab11) { tabcount++; tabselect = 'iostab'; }
-            if (tab10) { tabcount++; tabselect = 'assistab'; }
             if (tab9) { tabcount++; tabselect = 'androtab'; }
             if (tab8) { tabcount++; tabselect = 'macostab'; }
             if (tab7) { tabcount++; tabselect = 'macostabarm64'; }
@@ -303,6 +279,7 @@
             if (tab3) { tabcount++; tabselect = 'wintabarm64'; }
             if (tab2) { tabcount++; tabselect = 'wintab32'; }
             if (tab1) { tabcount++; tabselect = 'wintab64'; }
+            if (tabcount == 0) { tab1 = true; tabcount = 1; tabselect = 'wintab64'; }
             QV('twintab64', tab1 && (tabcount > 1));
             QV('twintab32', tab2 && (tabcount > 1));
             QV('twintabarm64', tab3 && (tabcount > 1));
@@ -312,10 +289,8 @@
             QV('tmacostabarm64', tab7 && (tabcount > 1));
             QV('tmacostab', tab8 && (tabcount > 1));
             QV('tandrotab', tab9 && (tabcount > 1));
-            QV('tassistab', tab10 && (tabcount > 1));
             QV('tiostab', tab11 && (tabcount > 1));
 
-            userInterfaceSelectMenu();
             setup();
             var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
                 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -368,32 +343,6 @@
         Q('iospairinglink').setAttribute('href', 'mc://pair?link=' + encodeURIComponent(magenturl));
         if ((showAgents == 0) || (showAgents & 32)) {
             new QRCode(Q('ios_qrimage'), { text: magenturl, width: 180, height: 180, colorDark: '#000000', colorLight: '#FFF', correctLevel: QRCode.CorrectLevel.M });
-        }
-
-        // Toggle user interface menu
-        function showUserInterfaceSelectMenu() {
-            Q('uiViewButton1').classList.remove('uiSelectorSel');
-            Q('uiViewButton2').classList.remove('uiSelectorSel');
-            Q('uiViewButton3').classList.remove('uiSelectorSel');
-            Q('uiViewButton4').classList.remove('uiSelectorSel');
-            try { Q('uiViewButton' + uiMode).classList.add('uiSelectorSel'); } catch (ex) { }
-            QV('uiMenu', (QS('uiMenu').display == 'none'));
-            if (nightMode) { Q('uiViewButton4').classList.add('uiSelectorSel'); }
-        }
-
-        function userInterfaceSelectMenu(s) {
-            if (s) { uiMode = s; putstore('uiMode', uiMode); }
-            webPageFullScreen = (uiMode < 3);
-            webPageStackMenu = true;//(uiMode > 1);
-            toggleFullScreen(0);
-            toggleStackMenu(0);
-            QC('column_l').add('room4submenu');
-        }
-
-        function toggleNightMode() {
-            nightMode = !nightMode;
-            if (nightMode) { QC('body').add('night'); } else { QC('body').remove('night'); }
-            putstore('_nightMode', nightMode ? '1' : '0');
         }
 
         // Toggle the web page to full screen
@@ -531,10 +480,6 @@
 
             // Linux Binary Setup
             linuxBinarySetup();
-
-            // MeshCentral Assistant
-            url = 'meshagents?id=10006&meshid=' + meshid + '&ac={{{assistanttype}}}';
-            Q('assisturl').href = url;
 
             // Android Setup
             var url = 'meshagents?id=14&meshid=' + meshid;
