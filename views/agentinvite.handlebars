@@ -47,24 +47,18 @@
         }
     </style>
 </head>
-<body id="body" class="at-agent-invite" onload="if (typeof(startup) !== 'undefined') startup();" style="display:none;overflow:hidden">
+<body id="body" class="at-agent-invite fullscreen menu_stack" onload="if (typeof(startup) !== 'undefined') startup();">
     <div id="container">
         <!-- Begin Masthead -->
         <div id="masthead" class="noselect AgentInviteMasthead">
             <div class="at-invite-brand">AT-connect</div>
-            <div style="float:left; height: 66px; color:#c8c8c8; padding-left:14px; padding-top:7px">
-                <strong><font style="font-size:46px; font-family: Arial, Helvetica, sans-serif;text-shadow: 1px 1px 2px #000">{{{title1}}}</font></strong>
-            </div>
-            <div style="float:left; height: 66px; color:#c8c8c8; padding-left:5px; padding-top:14px">
-                <strong><font style="font-size:14px; font-family: Arial, Helvetica, sans-serif;text-shadow: 1px 1px 2px #000">{{{title2}}}</font></strong>
-            </div>
             <p id="logoutControl" style="color:white;font-size:11px;margin: 10px 10px 0;">{{{logoutControl}}}</p>
         </div>
         <div id="page_leftbar">
             <div style="height:16px"></div>
         </div>
         <div id=topbar class="noselect style3" style="height:24px;position:relative"></div>
-        <div id="column_l" style="overflow-y:auto">
+        <div id="column_l" class="room4submenu" style="overflow-y:auto">
             <div class="at-invite-eyebrow">Приглашение в группу</div>
             <h1><span id="groupname">Remote Agent Installation</span></h1>
             <p class="at-invite-intro">
@@ -209,10 +203,6 @@
         'use strict';
 
         var random = '{{{randomlength}}}' // Random length string for BREACH mitigation
-        var uiMode = parseInt(getstore('uiMode', 1));
-        var webPageStackMenu = false;
-        var webPageFullScreen = true;
-        var nightMode = (getstore('_nightMode', '0') == '1');
         var domain = '{{{domain}}}';
         var domainUrl = '{{{domainurl}}}';
         var meshid = '{{{meshid}}}';
@@ -236,19 +226,10 @@
             }
             urlargs.hide = hide;
             QV('masthead', !(hide & 1));
-            QV('topbar', !(hide & 2));
+            QV('topbar', false);
             QV('footer', !(hide & 4));
             if ((hide & 4) != 0) { QC('body').add('nofooter'); } else { QC('body').remove('nofooter'); }
-            if (hide != 0) {
-                // Fix the main grid to zero-height elements we want to hide.
-                if (uiMode == 2) {
-                    QS('container')['grid-template-rows'] = ((hide & 1) ? '0' : '66') + 'px fit-content(48px) auto ' + ((hide & 4) ? '0' : '45') + 'px';
-                    QS('container')['-ms-grid-rows'] = ((hide & 1) ? '0' : '66') + 'px fit-content(48px) auto ' + ((hide & 4) ? '0' : '45') + 'px';
-                } else {
-                    QS('container')['grid-template-rows'] = ((hide & 1) ? '0' : '66') + 'px ' + ((hide & 2) ? '0' : '24') + 'px auto ' + ((hide & 4) ? '0' : '45') + 'px';
-                    QS('container')['-ms-grid-rows'] = ((hide & 1) ? '0' : '66') + 'px ' + ((hide & 2) ? '0' : '24') + 'px auto ' + ((hide & 4) ? '0' : '45') + 'px';
-                }
-            }
+            QS('container')['grid-template-rows'] = ((hide & 1) ? '0' : '66') + 'px 0px auto ' + ((hide & 4) ? '0' : '45') + 'px';
 
             if (groupName != '') {
                 QH('groupname', format("Remote Agent Installation for {0}", escapeHtml(groupName)));
@@ -344,46 +325,6 @@
         if ((showAgents == 0) || (showAgents & 32)) {
             new QRCode(Q('ios_qrimage'), { text: magenturl, width: 180, height: 180, colorDark: '#000000', colorLight: '#FFF', correctLevel: QRCode.CorrectLevel.M });
         }
-
-        // Toggle the web page to full screen
-        function toggleFullScreen(toggle) {
-            if (toggle === 1) { webPageFullScreen = !webPageFullScreen; putstore('webPageFullScreen', webPageFullScreen); }
-            var hide = 0;
-            //if (args.hide) { hide = parseInt(args.hide); }
-            if (webPageFullScreen == false) {
-                QC('body').remove('menu_stack');
-                QC('body').remove('fullscreen');
-                QC('body').remove('arg_hide');
-                //if (xxcurrentView >= 10) QC('column_l').add('room4submenu');
-                //QV('UserDummyMenuSpan', false);
-                //QV('page_leftbar', false);
-            } else {
-                QC('body').add('fullscreen');
-                if (hide & 16) QC('body').add('arg_hide'); // This is replacement for QV('page_leftbar', !(hide & 16));
-                //QV('UserDummyMenuSpan', (xxcurrentView < 10) && webPageFullScreen);
-                //QV('page_leftbar', true);
-            }
-            QV('body', true);
-        }
-
-        // If FullScreen, toggle menu to be horisontal or vertical
-        function toggleStackMenu(toggle) {
-            if (webPageFullScreen == true) {
-                if (toggle === 1) {
-                    webPageStackMenu = !webPageStackMenu;
-                    putstore('webPageStackMenu', webPageStackMenu);
-                }
-                if (webPageStackMenu == false) {
-                    QC('body').remove('menu_stack');
-                } else {
-                    QC('body').add('menu_stack');
-                    //if (xxcurrentView >= 10) QC('column_l').remove('room4submenu');
-                }
-            }
-        }
-
-        function putstore(name, val) { try { if (typeof (localStorage) === 'undefined') return; localStorage.setItem(name, val); } catch (e) { } }
-        function getstore(name, val) { try { if (typeof (localStorage) === 'undefined') return val; var v = localStorage.getItem(name); if ((v == null) || (v == null)) return val; return v; } catch (e) { return val; } }
 
         function openTab(evt, tabname) {
             // Declare all variables
