@@ -30,6 +30,7 @@ async function fixture(page) {
         window.files = { State: 3, contype: 1 };
         window.userinfo = { siteadmin: 8 };
         window.features = 0;
+        window.filetree = { f: { personal: { t: 1, f: { 'example.txt': { t: 3, s: 123 } } } } };
         window.isWindowsNode = () => true;
         window.p13filetree = { path: 'C:', dir: {} };
         window.p13filetreelocation = ['C:'];
@@ -56,7 +57,8 @@ async function checkBottom(page) {
     const result = await page.evaluate(() => {
         const col = document.querySelector('#column_l'), pane = document.querySelector('#p13');
         const last = document.querySelector('#row49');
-        col.scrollTop = col.scrollHeight;
+        // The server pane now follows the last device row on mobile.
+        last.scrollIntoView({ block: 'end' });
         const viewport = col.getBoundingClientRect(), row = last.getBoundingClientRect();
         return {
             scrolled: col.scrollTop > 0,
@@ -84,6 +86,15 @@ async function checkBottom(page) {
         // The desktop layout keeps its independently scrolling table.
         await page.setViewportSize({ width: 1280, height: 900 });
         await page.evaluate(() => document.body.classList.remove('is-mobile'));
+        const left = await page.locator('.at-device-pane').boundingBox();
+        const right = await page.locator('.at-server-pane').boundingBox();
+        assert(left.x + left.width <= right.x && left.y === right.y);
+        await page.locator('.at-library-row').click();
+        await page.locator('.at-library-row').click();
+        assert(await page.locator('.at-library-send').isEnabled());
+        await page.locator('.at-library-overwrite input').check();
+        await page.evaluate(() => window.p13filetreelocation.push('Dist'));
+        await page.waitForFunction(() => !document.querySelector('.at-library-overwrite input').checked);
         const desktop = await page.evaluate(() => {
             const table = document.querySelector('#p13filetable');
             table.scrollTop = table.scrollHeight;

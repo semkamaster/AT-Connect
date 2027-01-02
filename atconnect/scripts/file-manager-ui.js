@@ -64,9 +64,6 @@
       nativeControl('p13UploadButton', '↑ Загрузить', 'Загрузить файлы на устройство'),
       nativeControl('p13DownloadButton', '↓ Скачать', 'Скачать выбранные файлы')
     );
-    const libraryButton = element('button', 'at-file-control at-file-library-button', '↑ Из хранилища сервера');
-    libraryButton.type = 'button';
-    libraryButton.title = 'Перенести файл из «Моих файлов» напрямую на устройство';
     const quickActions = element('div', 'at-file-primary at-file-quick-actions');
     for (const [id, label, title] of [
       ['p13CopyButton', 'Копировать', 'Копировать выбранные файлы'],
@@ -122,7 +119,20 @@
     sortLabel.append(sorting); sizeLabel.append(size);
     viewGrid.append(sortLabel, sizeLabel); viewMenu.append(viewSummary, viewGrid);
     menus.append(actionMenu, viewMenu);
-    controls.append(primary, quickActions, libraryButton, selection, menus);
+    actionGrid.prepend(...quickActions.children);
+    controls.append(primary, selection, menus);
+    const panes = element('div', 'at-file-panes');
+    const device = element('section', 'at-device-pane');
+    function columns() {
+      const head = element('div', 'at-file-columns');
+      for (const label of ['', 'Имя', 'Размер', 'Изменён']) head.append(element('span', '', label));
+      return head;
+    }
+    toolbar.before(panes);
+    panes.append(device);
+    device.append(element('h2', '', 'Устройство'), toolbar, columns(), filetable);
+    const bottom = byId('p13toolbarBottom');
+    if (bottom) device.append(bottom);
     function transferContext() {
       const node = window.currentNode, session = window.files;
       if (Number(window.xxcurrentView) !== 13 || !node || !session || !fileSessionConnected(session) ||
@@ -137,15 +147,12 @@
       return { id: node._id, name: node.name || node._id, folder };
     }
 
-    function openLibrary() {
-      const context = transferContext();
-      if (!context || document.querySelector('.at-library-dialog[open]')) return;
-      const dialog = element('dialog', 'at-library-dialog');
-      dialog.setAttribute('aria-labelledby', 'at-library-heading');
-      dialog.setAttribute('data-at-no-brand', '');
-      const heading = element('h2', '', 'Из хранилища сервера');
-      heading.id = 'at-library-heading';
-      const target = element('p', 'at-library-target', context.name + ' · ' + context.folder);
+    function createLibrary() {
+      let context = null, visible = false;
+      const pane = element('section', 'at-server-pane');
+      pane.setAttribute('data-at-no-brand', '');
+      const heading = element('h2', '', 'Сервер');
+      const target = element('p', 'at-library-target');
       const toolbar = element('div', 'at-library-toolbar');
       const upButton = element('button', '', '↑ Выше');
       const refresh = element('button', '', '↻ Обновить');
@@ -161,12 +168,12 @@
       feedback.setAttribute('role', 'status');
       feedback.setAttribute('aria-live', 'polite');
       const actions = element('div', 'at-library-actions');
-      const close = element('button', '', 'Отмена');
-      const send = element('button', 'at-library-send', 'Отправить на устройство');
-      for (const button of [upButton, refresh, close, send]) button.type = 'button';
+      const send = element('button', 'at-library-send', '← На устройство');
+      for (const button of [upButton, refresh, send]) button.type = 'button';
       toolbar.append(upButton, refresh);
-      actions.append(close, send);
-      dialog.append(heading, target, toolbar, breadcrumb, rows, selectionHint, overwriteLabel, feedback, actions);
+      actions.append(overwriteLabel, send);
+      pane.append(heading, toolbar, breadcrumb, actions, target, selectionHint, feedback, columns(), rows);
+      panes.append(pane);
 
       let segments = [], selected = null, sending = false, tree = window.filetree;
       function getFolder() {
@@ -204,16 +211,18 @@
           const label = item.t === 1 ? 'Мои файлы' : (item.n || key);
           const row = element('button', 'at-library-row');
           row.type = 'button';
-          const icon = element('span', 'at-library-icon', item.t === 3 ? '▤' : '▰');
+          const icon = element('i', 'fa-solid at-library-icon ' + (item.t === 3 ? 'fa-file' : 'fa-folder'));
           icon.setAttribute('aria-hidden', 'true');
           const name = element('span', 'at-library-name', label);
           const meta = element('span', 'at-library-size', item.t === 3 ? sizeLabel(item.s) : '›');
-          row.append(icon, name, meta);
+          const date = item.t === 3 && Number.isFinite(item.d) ? new Date(item.d).toLocaleString('ru-RU') : '';
+          row.append(icon, name, meta, element('span', 'at-library-date', date));
           row.disabled = sending;
           if (item.t === 3) {
             const path = [...segments, key].join('/');
             row.setAttribute('aria-pressed', String(selected?.path === path));
             row.addEventListener('click', () => {
+              overwrite.checked = false;
               selected = { path, label, size: item.s };
               feedback.textContent = '';
               render();
@@ -224,26 +233,25 @@
           }
           rows.append(row);
         }
+        if (!selected) overwrite.checked = false;
         if (!entries.length) rows.append(element('p', 'at-library-empty', 'Нет доступных файлов или папок.'));
         selectionHint.textContent = selected ? ('Выбран: ' + selected.label + ' · ' + sizeLabel(selected.size)) : 'Выберите один файл.';
-        send.disabled = !selected || sending;
+        send.disabled = !selected || sending || !context;
       }
       upButton.addEventListener('click', () => { segments.pop(); selected = null; feedback.textContent = ''; render(); });
       refresh.addEventListener('click', () => {
         if (window.meshserver?.State === 2) window.meshserver.send({ action: 'files' });
         feedback.textContent = 'Запрошен актуальный список файлов.';
       });
-      close.addEventListener('click', () => dialog.close());
-      dialog.addEventListener('cancel', event => { if (sending) event.preventDefault(); });
       send.addEventListener('click', async () => {
-        if (!selected || sending) return;
+        if (!selected || sending || !context) return;
         const now = transferContext();
         if (!now || now.id !== context.id || now.folder !== context.folder) {
-          feedback.textContent = 'Устройство или папка изменились. Откройте окно заново.';
+          feedback.textContent = 'Устройство или папка изменились. Проверьте назначение.';
           return;
         }
         sending = true;
-        close.disabled = refresh.disabled = overwrite.disabled = true;
+        refresh.disabled = overwrite.disabled = true;
         feedback.textContent = 'Отправляю запрос серверу…'; render();
         try {
           const response = await fetch((window.domainUrl || '/') + 'atconnect-server-file.ashx', {
@@ -263,26 +271,47 @@
             if (result.queued !== true) throw new Error('Invalid response');
             feedback.textContent = 'Запрос отправлен агенту. После завершения обновите список файлов на устройстве. Установка не запускается.';
             selected = null;
-            close.textContent = 'Закрыть';
+            overwrite.checked = false;
           }
         } catch {
           feedback.textContent = 'Не удалось получить подтверждение от сервера. Проверьте папку перед повтором.';
         } finally {
           sending = false;
-          close.disabled = refresh.disabled = overwrite.disabled = false;
+          refresh.disabled = overwrite.disabled = false;
           render();
         }
       });
-      const poll = setInterval(() => {
-        if (!sending && tree !== window.filetree) { tree = window.filetree; render(); }
-      }, 500);
-      dialog.addEventListener('close', () => { clearInterval(poll); dialog.remove(); libraryButton.focus(); }, { once: true });
-      document.body.append(dialog);
-      render();
-      dialog.showModal();
-      if (window.meshserver?.State === 2) window.meshserver.send({ action: 'files' });
+      return function syncLibrary() {
+        const allowed = Number(window.xxcurrentView) === 13 && !!(window.userinfo?.siteadmin & 8) && !(window.features & 8);
+        if (pane.hidden === allowed) pane.hidden = !allowed;
+        panes.classList.toggle('at-split', allowed);
+        if (!allowed) {
+          visible = false;
+          context = null;
+          selected = null;
+          overwrite.checked = false;
+          return;
+        }
+        if (sending) return;
+        const next = transferContext();
+        const changed = next?.id !== context?.id || next?.folder !== context?.folder;
+        if (!visible || changed) {
+          if (context?.id !== next?.id) selected = null;
+          overwrite.checked = false;
+          feedback.textContent = '';
+          context = next;
+          setText(target, next ? 'Куда: ' + next.name + ' · ' + next.folder : 'Откройте папку на устройстве для передачи');
+        }
+        if (!visible && window.meshserver?.State === 2) window.meshserver.send({ action: 'files' });
+        if (!visible || changed || tree !== window.filetree) {
+          tree = window.filetree;
+          render();
+        }
+        visible = true;
+      };
     }
-    libraryButton.addEventListener('click', openLibrary);
+    const syncLibrary = createLibrary();
+    setInterval(() => { if (Number(window.xxcurrentView) === 13) syncLibrary(); }, 500);
     const pathGroup = element('div', 'at-file-path-group');
     const pathHeading = element('div', 'at-file-path-heading', 'Текущая папка');
     const pathTools = element('div', 'at-file-path-tools');
@@ -345,8 +374,7 @@
       const connected = pathRow.style.display !== 'none' && fileSessionConnected(window.files);
       page.classList.toggle('at-files-connected', connected);
       status.dataset.atFilesOnline = connected ? 'true' : 'false';
-      libraryButton.hidden = !(window.userinfo?.siteadmin & 8) || Boolean(window.features & 8);
-      libraryButton.disabled = !transferContext();
+      syncLibrary();
       controls.hidden = !connected;
       pathGroup.hidden = !connected;
       if (!connected) { actionMenu.open = false; viewMenu.open = false; }
