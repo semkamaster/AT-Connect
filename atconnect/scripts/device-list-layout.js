@@ -16,6 +16,8 @@
       plurals.select(n) === 'few' ? 'устройства' : 'устройств';
     function groupId(header) {
       const link = header.querySelector('#MxMESH');
+      const dataId = link?.dataset.meshid;
+      if (dataId && window.meshes?.[dataId]) return dataId;
       const match = link && (link.getAttribute('onclick') || '').match(/gotoMesh\(["']([^"']+)["']/);
       return match && window.meshes?.[match[1]] ? match[1] : null;
     }

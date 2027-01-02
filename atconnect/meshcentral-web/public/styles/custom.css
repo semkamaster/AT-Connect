@@ -960,8 +960,8 @@ body.at-ui #at-move-group-status { color: var(--at-muted); font-size: 13px; }
     padding: 10px 16px !important;
     width: 100% !important;
     min-height: 48px;
-    background: color-mix(in srgb, var(--at-group-bar-color, var(--at-header)) 24%, var(--at-header)) !important;
-    border: 1px solid color-mix(in srgb, var(--at-group-bar-color, var(--at-line)) 42%, var(--at-line));
+    background: color-mix(in srgb, var(--at-group-bar-color, var(--at-header)) 52%, var(--at-header)) !important;
+    border: 1px solid color-mix(in srgb, var(--at-group-bar-color, var(--at-line)) 64%, var(--at-line));
     border-radius: 10px 10px 0 0;
   }
   .at-grouped-devices .at-group-heading > .at-device-group-title {
@@ -1013,8 +1013,8 @@ body.at-ui #at-move-group-status { color: var(--at-muted); font-size: 13px; }
     gap: 10px;
     padding: 10px 16px !important;
     min-height: 48px;
-    background: color-mix(in srgb, var(--at-group-bar-color, var(--at-header)) 24%, var(--at-header)) !important;
-    border: 1px solid color-mix(in srgb, var(--at-group-bar-color, var(--at-line)) 42%, var(--at-line));
+    background: color-mix(in srgb, var(--at-group-bar-color, var(--at-header)) 52%, var(--at-header)) !important;
+    border: 1px solid color-mix(in srgb, var(--at-group-bar-color, var(--at-line)) 64%, var(--at-line));
     border-radius: 10px;
   }
   .at-grouped-devices [name="xxdevice1"] {
