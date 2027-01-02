@@ -80,9 +80,20 @@
 
                 <div id="wintab64" class="tabcontent" style="background-color:white;color:black">
                     <h3>Microsoft&trade; Windows 64bit</h3>
-                    <p><a id="win64url">Download the software here</a>, run it and press "Install" or "Connect".</p>
-                    <div style="text-align:center">
-                        <a id="win64url2"><img class="winagent-img" src="images/atconnect-installer.png" alt="Окно установщика AT-connect" /></a>
+                    <div class="at-win-install">
+                        <div>
+                            <a id="win64url">Скачать AT-connect (.exe)</a>
+                            <p>Откройте скачанный файл и выберите режим доступа.</p>
+                            <p class="at-install-mode"><strong>Установить</strong> — постоянный удалённый доступ. Агент работает в фоне и после перезагрузки.</p>
+                            <p class="at-connect-mode"><strong>Подключиться</strong> — разовый сеанс до закрытия программы.</p>
+                        </div>
+                        <figure class="at-win-preview">
+                            <div class="at-win-caption">AT-connect</div>
+                            <div class="at-win-art">Установка AT-connect<img src="images/atconnect-logo.png" alt="" /></div>
+                            <span>Параметры подключения…</span>
+                            <div class="at-win-actions"><span class="at-install-mode">Установить</span><span class="at-connect-mode">Подключиться</span><span>Закрыть</span></div>
+                            <figcaption>Пример окна установщика</figcaption>
+                        </figure>
                     </div>
                     <p>Or paste the following command in PowerShell.</p>
                     <div id="winpsinstall64" style="font-family:courier,'courier new',monospace;margin-left:30px;word-break:break-all"></div>
@@ -93,9 +104,20 @@
 
                 <div id="wintab32" class="tabcontent" style="background-color:white;color:black">
                     <h3>Microsoft&trade; Windows 32bit</h3>
-                    <p><a id="win32url">Download the software here</a>, run it and press "Install" or "Connect".</p>
-                    <div style="text-align:center">
-                        <a id="win32url2"><img class="winagent-img" src="images/atconnect-installer.png" alt="Окно установщика AT-connect" /></a>
+                    <div class="at-win-install">
+                        <div>
+                            <a id="win32url">Скачать AT-connect (.exe)</a>
+                            <p>Откройте скачанный файл и выберите режим доступа.</p>
+                            <p class="at-install-mode"><strong>Установить</strong> — постоянный удалённый доступ. Агент работает в фоне и после перезагрузки.</p>
+                            <p class="at-connect-mode"><strong>Подключиться</strong> — разовый сеанс до закрытия программы.</p>
+                        </div>
+                        <figure class="at-win-preview">
+                            <div class="at-win-caption">AT-connect</div>
+                            <div class="at-win-art">Установка AT-connect<img src="images/atconnect-logo.png" alt="" /></div>
+                            <span>Параметры подключения…</span>
+                            <div class="at-win-actions"><span class="at-install-mode">Установить</span><span class="at-connect-mode">Подключиться</span><span>Закрыть</span></div>
+                            <figcaption>Пример окна установщика</figcaption>
+                        </figure>
                     </div>
                     <p>Or paste the following command in PowerShell.</p>
                     <div id="winpsinstall32" style="font-family:courier,'courier new',monospace;margin-left:30px;word-break:break-all"></div>
@@ -106,9 +128,20 @@
 
                 <div id="wintabarm64" class="tabcontent" style="background-color:white;color:black">
                     <h3>Microsoft&trade; Windows ARM 64bit</h3>
-                    <p><a id="winarm64url">Download the software here</a>, run it and press "Install" or "Connect".</p>
-                    <div style="text-align:center">
-                        <a id="winarm64url2"><img class="winagent-img" src="images/atconnect-installer.png" alt="Окно установщика AT-connect" /></a>
+                    <div class="at-win-install">
+                        <div>
+                            <a id="winarm64url">Скачать AT-connect (.exe)</a>
+                            <p>Откройте скачанный файл и выберите режим доступа.</p>
+                            <p class="at-install-mode"><strong>Установить</strong> — постоянный удалённый доступ. Агент работает в фоне и после перезагрузки.</p>
+                            <p class="at-connect-mode"><strong>Подключиться</strong> — разовый сеанс до закрытия программы.</p>
+                        </div>
+                        <figure class="at-win-preview">
+                            <div class="at-win-caption">AT-connect</div>
+                            <div class="at-win-art">Установка AT-connect<img src="images/atconnect-logo.png" alt="" /></div>
+                            <span>Параметры подключения…</span>
+                            <div class="at-win-actions"><span class="at-install-mode">Установить</span><span class="at-connect-mode">Подключиться</span><span>Закрыть</span></div>
+                            <figcaption>Пример окна установщика</figcaption>
+                        </figure>
                     </div>
                     <p>Or paste the following command in PowerShell.</p>
                     <div id="winpsinstallarm64" style="font-family:courier,'courier new',monospace;margin-left:30px;word-break:break-all"></div>
@@ -238,6 +271,18 @@
                 document.title = "AT-connect";
             }
 
+            var mode = installFlags & 3;
+            if (mode == 3) {
+                document.querySelectorAll('.at-win-install').forEach(function (panel) {
+                    panel.querySelector('.at-install-mode').textContent = "Удалить — убрать агент с компьютера.";
+                    panel.querySelector('.at-win-actions .at-install-mode').textContent = "Удалить";
+                    panel.querySelector('p').textContent = "Откройте скачанный файл для удаления агента.";
+                });
+            }
+            if (mode) {
+                var hiddenMode = mode == 1 ? '.at-install-mode' : '.at-connect-mode';
+                document.querySelectorAll(hiddenMode).forEach(function (element) { element.style.display = 'none'; });
+            }
             // Setup visible tabs
             var tabcount = 0, tabselect = null;
             var tab1 = (showAgents == 0) || (showAgents & 1); //win64
@@ -360,19 +405,16 @@
             var url = 'meshagents?id=4&meshid=' + meshid;
             if (installFlags != 0) { url += ('&installflags=' + installFlags); }
             Q('win64url').href = url;
-            Q('win64url2').href = url;
 
             // Windows 32bit Setup
             url = 'meshagents?id=3&meshid=' + meshid;
             if (installFlags != 0) { url += ('&installflags=' + installFlags); }
             Q('win32url').href = url;
-            Q('win32url2').href = url;
 
             // Windows ARM64bit Setup
             url = 'meshagents?id=43&meshid=' + meshid;
             if (installFlags != 0) { url += ('&installflags=' + installFlags); }
             Q('winarm64url').href = url;
-            Q('winarm64url2').href = url;
 
             // Windows PowerShell install command
             var winPortStr = (serverPort == ((serverHttps == 1) ? 443 : 80)) ? '' : (':' + serverPort);
