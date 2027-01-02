@@ -149,27 +149,48 @@
 
                 <div id="linuxbinarytab" class="tabcontent" style="background-color:white;color:black"></div>
 
+                <template id="at-mac-template">
+                    <figure class="at-win-preview at-mac-preview">
+                        <div class="at-win-caption">Установка AT-connect</div>
+                        <div class="at-mac-content">
+                            <strong>AT-connect</strong>
+                            <div>Группа устройств<br /><b class="at-mac-group"></b></div>
+                            <div>Агент будет работать в фоне и запускаться вместе с macOS. Администратор группы сможет удалённо управлять этим Mac и получать доступ к файлам.</div>
+                        </div>
+                        <div class="at-win-actions"><span>Продолжить</span></div>
+                        <figcaption>Пример окна установщика macOS</figcaption>
+                    </figure>
+                </template>
                 <div id="macostab64" class="tabcontent" style="background-color:white;color:black">
-                    <h3>Apple&trade; MacOS x86-64bit</h3>
-                    <p><a id="macos64url">Download the installer here</a>, right click on it or press "control" and click on the file. Then select "Open" and follow the instructions.</p>
-                    <div style="text-align:center">
-                        <a id="macos64url2"><img src="images/macosagent.png" /></a>
+                    <h3>macOS · Intel</h3>
+                    <div class="at-win-install at-mac-install">
+                        <div>
+                            <a id="macos64url">Скачать AT-connect (.zip)</a>
+                            <p>Распакуйте архив и откройте файл AT-connect.pkg.</p>
+                            <p>Сверьте название группы и следуйте подсказкам установщика macOS. Для установки нужны права администратора.</p>
+                        </div>
                     </div>
                 </div>
 
                 <div id="macostabarm64" class="tabcontent" style="background-color:white;color:black">
-                    <h3>Apple&trade; MacOS ARM 64bit</h3>
-                    <p><a id="macosarm64url">Download the installer here</a>, right click on it or press "control" and click on the file. Then select "Open" and follow the instructions.</p>
-                    <div style="text-align:center">
-                        <a id="macosarm64url2"><img src="images/macosagent.png" /></a>
+                    <h3>macOS · Apple Silicon</h3>
+                    <div class="at-win-install at-mac-install">
+                        <div>
+                            <a id="macosarm64url">Скачать AT-connect (.zip)</a>
+                            <p>Распакуйте архив и откройте файл AT-connect.pkg.</p>
+                            <p>Сверьте название группы и следуйте подсказкам установщика macOS. Для установки нужны права администратора.</p>
+                        </div>
                     </div>
                 </div>
 
                 <div id="macostab" class="tabcontent" style="background-color:white;color:black">
-                    <h3>Apple&trade; MacOS Universal</h3>
-                    <p><a id="macosurl">Download the installer here</a>, right click on it or press "control" and click on the file. Then select "Open" and follow the instructions.</p>
-                    <div style="text-align:center">
-                        <a id="macosurl2"><img src="images/macosagent.png" /></a>
+                    <h3>macOS · Universal</h3>
+                    <div class="at-win-install at-mac-install">
+                        <div>
+                            <a id="macosurl">Скачать AT-connect (.zip)</a>
+                            <p>Распакуйте архив и откройте файл AT-connect.pkg.</p>
+                            <p>Сверьте название группы и следуйте подсказкам установщика macOS. Для установки нужны права администратора.</p>
+                        </div>
                     </div>
                 </div>
 
@@ -270,6 +291,11 @@
                 var hiddenMode = mode == 1 ? '.at-install-mode' : '.at-connect-mode';
                 document.querySelectorAll(hiddenMode).forEach(function (element) { element.style.display = 'none'; });
             }
+            document.querySelectorAll('.at-mac-install').forEach(function (panel) {
+                var preview = Q('at-mac-template').content.cloneNode(true);
+                preview.querySelector('.at-mac-group').textContent = groupName;
+                panel.appendChild(preview);
+            });
             // Setup visible tabs
             var tabcount = 0, tabselect = null;
             var tab1 = (showAgents == 0) || (showAgents & 1); //win64
@@ -307,7 +333,9 @@
             setup();
             var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
                 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-            openTab(null, tab11 && isIOS ? 'iostab' : tabselect);
+            if (tab11 && isIOS) { tabselect = 'iostab'; }
+            else if (tab8 && !isIOS && /Macintosh/.test(navigator.userAgent)) { tabselect = 'macostab'; }
+            openTab(null, tabselect);
         }
 
         function linuxBinarySetup() {
@@ -411,17 +439,14 @@
             // MacOS Universal Setup
             url = 'meshosxagent?id=10005&meshid=' + meshid;
             Q('macosurl').href = url;
-            Q('macosurl2').href = url;
             
             // MacOS ARM 64 Setup
             url = 'meshosxagent?id=29&meshid=' + meshid;
             Q('macosarm64url').href = url;
-            Q('macosarm64url2').href = url;
 
             // MacOS x86-64 Setup
             url = 'meshosxagent?id=16&meshid=' + meshid;
             Q('macos64url').href = url;
-            Q('macos64url2').href = url;
 
             // Linux Setup
             if (serverHttps == 1) {

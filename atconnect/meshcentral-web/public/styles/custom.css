@@ -2787,6 +2787,15 @@ body.at-agent-invite #column_l .tabcontent input[type="checkbox"] { accent-color
 .at-win-actions .at-connect-mode { background: #36414d; }
 .at-win-actions span:last-child { margin-left: auto; }
 .at-win-preview figcaption { text-align: center; color: #bec6d2; font-size: 12px; padding: 7px; background: #21252b; }
+.at-mac-preview .at-win-caption { text-align: center; }
+.at-mac-preview .at-win-caption::before {
+  content: ""; float: left; margin: 5px 0; width: 9px; height: 9px; border-radius: 50%;
+  background: #ff605c; box-shadow: 15px 0 #ffbd44, 30px 0 #00ca4e;
+}
+.at-mac-content { padding: 18px 20px; background: white; color: #262a31; overflow-wrap: anywhere; }
+.at-mac-content strong { color: #ab3030; font-size: 22px; }
+.at-mac-content div { margin-top: 10px; }
+.at-mac-preview .at-win-actions span { background: #176acc; border: none; padding: 4px 14px; }
 @media (max-width: 640px) {
   body.at-agent-invite #column_l { padding: 16px !important; }
   body.at-agent-invite #column_l .at-invite-platforms { gap: 6px; }
